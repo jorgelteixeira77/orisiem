@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Testes Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compilar código-fonte
+        run: python -m compileall -q src backend tests scripts
+
+      - name: Executar testes
+        run: python -m unittest discover -s tests -v
+
+  dashboard:
+    name: Dashboard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verificar sintaxe JavaScript
+        run: node --check frontend/dashboard/app.js
+
+      - name: Garantir ausência de CDN/rede externa no dashboard
+        shell: bash
+        run: |
+          if grep -RInE 'https?://|//cdn|url\(http' frontend/dashboard/index.html frontend/dashboard/styles.css frontend/dashboard/app.js; then
+            echo "Recurso externo encontrado no dashboard."
+            exit 1
+          fi
+          echo "Dashboard sem recursos externos."

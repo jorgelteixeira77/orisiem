@@ -1,0 +1,4 @@
+type,value,confidence,source,tags
+ipv4,198.51.100.7,88,feed-exemplo,c2;reverse-shell
+domain,*.evil.example.invalid,70,feed-exemplo,phishing
+email,phish@evil.example.invalid,75,relatorio-exemplo,phishing

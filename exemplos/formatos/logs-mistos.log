@@ -1,0 +1,17 @@
+{"@timestamp":"2026-12-25T21:00:00-03:00","src_ip":"203.0.113.10","user":"alice","action":"login_failed","hostname":"srv-01"}
+Dec 25 21:00:20 srv-01 sshd[1234]: Failed password for invalid user admin from 203.0.113.10 port 51001 ssh2
+<134>1 2026-12-25T21:01:00Z srv-01 sshd 1234 ID47 [exampleSDID@32473 iut="3"] Accepted password for alice from 192.168.1.50 port 51002 ssh2
+CEF:0|Exemplo|Firewall|1.0|100|Connection denied|7|src=203.0.113.10 dst=10.0.0.5 dpt=22 proto=tcp act=deny suser=alice
+LEEF:2.0|Exemplo|Proxy|1.0|42|	src=203.0.113.11	dst=198.51.100.7	usrName=bob	url=https://exemplo.invalid/login
+timestamp=2026-12-25T21:02:00Z action=deny src=203.0.113.12 dst=10.0.0.5 dport=3389 proto=tcp
+203.0.113.13 - carol [25/Dec/2026:21:03:00 -0300] "GET /admin HTTP/1.1" 403 512 "-" "Mozilla/5.0"
+<Event><System><EventID>4625</EventID><Channel>Security</Channel><Computer>WS-01</Computer><TimeCreated SystemTime="2026-12-25T21:04:00Z"/></System><EventData><Data Name="TargetUserName">dave</Data><Data Name="IpAddress">203.0.113.14</Data></EventData></Event>
+{"eventSource":"ec2.amazonaws.com","eventName":"RunInstances","awsRegion":"sa-east-1","eventTime":"2026-12-25T21:05:00Z","sourceIPAddress":"203.0.113.15","userIdentity":{"userName":"erin"}}
+{"timeGenerated":"2026-12-25T21:06:00Z","operationName":"Microsoft.Compute/virtualMachines/write","resourceId":"/subscriptions/x","callerIpAddress":"203.0.113.16","resultType":"Failure","level":"Warning"}
+{"insertId":"abc","logName":"projects/demo/logs/audit","timestamp":"2026-12-25T21:07:00Z","severity":"ERROR","resource":{"type":"gce_instance","labels":{"project_id":"demo"}},"protoPayload":{"methodName":"v1.compute.instances.insert","serviceName":"compute.googleapis.com","authenticationInfo":{"principalEmail":"frank@exemplo.invalid"},"requestMetadata":{"callerIp":"203.0.113.17"}}}
+{"EventID":4624,"Channel":"Security","Computer":"WS-02","TimeCreated":"2026-12-25T21:08:00Z","EventData":{"TargetUserName":"grace","IpAddress":"192.168.1.60"}}
+From: remetente@exemplo.invalid To: vitima@exemplo.invalid Subject: Fatura vencida Message-ID: <m1@exemplo.invalid> spf=fail dkim=none dmarc=fail
+{"timestamp":"2026-12-25T21:09:00Z","dns_query":"evil.exemplo.invalid","qtype":"TXT","src_ip":"10.0.0.20","rcode":"NOERROR"}
+{"timestamp":"2026-12-25T21:10:00Z","process_name":"powershell.exe","command_line":"powershell -enc aQBmAA==","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","hostname":"ws-03","user":"heidi"}
+{"timestamp":"2026-12-25T21:11:00Z","message":"Modbus write coil from 10.0.0.30 to PLC-01","src_ip":"10.0.0.30","host":"plc-01"}
+{json quebrado

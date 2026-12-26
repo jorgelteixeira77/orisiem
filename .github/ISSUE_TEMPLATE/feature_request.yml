@@ -1,0 +1,44 @@
+name: Propor funcionalidade
+description: Sugira melhoria de produto, detecção, conector, dashboard ou operação
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema operacional
+      description: Qual dor do analista, SOC, PME ou MSSP isso resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+      description: Descreva a experiência e o comportamento esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+  - type: textarea
+    id: riscos
+    attributes:
+      label: Riscos e cuidados
+      description: Segurança, privacidade, falso positivo, licença de feed, impacto operacional.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Ingestão/normalização
+        - Detecção/correlação
+        - CTI/feeds
+        - Vulnerabilidades/ASM
+        - SOAR
+        - Dashboard/UX
+        - Cloud/OT/Identidade
+        - Documentação
+        - Outro
+    validations:
+      required: true

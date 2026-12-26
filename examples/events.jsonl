@@ -1,0 +1,21 @@
+{"timestamp": "2026-12-25T21:00:00Z", "action": "login_failed", "src_ip": "203.0.113.10", "user": "admin", "host": "srv-01", "dataset": "auth", "message": "Failed password for admin"}
+{"timestamp": "2026-12-25T21:00:20Z", "action": "login_failed", "src_ip": "203.0.113.10", "user": "admin", "host": "srv-01", "dataset": "auth", "message": "Failed password for admin"}
+{"timestamp": "2026-12-25T21:00:40Z", "action": "login_failed", "src_ip": "203.0.113.10", "user": "admin", "host": "srv-01", "dataset": "auth", "message": "Failed password for admin"}
+{"timestamp": "2026-12-25T21:01:00Z", "action": "login_failed", "src_ip": "203.0.113.10", "user": "admin", "host": "srv-01", "dataset": "auth", "message": "Failed password for admin"}
+{"timestamp": "2026-12-25T21:01:20Z", "action": "login_failed", "src_ip": "203.0.113.10", "user": "admin", "host": "srv-01", "dataset": "auth", "message": "Failed password for admin"}
+{"timestamp": "2026-12-25T21:01:40Z", "action": "login_failed", "src_ip": "203.0.113.10", "user": "admin", "host": "srv-01", "dataset": "auth", "message": "Failed password for admin"}
+{"timestamp": "2026-12-25T21:02:30Z", "action": "login_success", "src_ip": "203.0.113.10", "user": "admin", "host": "srv-01", "dataset": "auth"}
+timestamp=2026-12-25T21:03:20Z action=deny src=198.51.100.7 dst=10.0.0.5 dport=21
+timestamp=2026-12-25T21:03:21Z action=deny src=198.51.100.7 dst=10.0.0.5 dport=22
+timestamp=2026-12-25T21:03:22Z action=deny src=198.51.100.7 dst=10.0.0.5 dport=23
+timestamp=2026-12-25T21:03:23Z action=deny src=198.51.100.7 dst=10.0.0.5 dport=25
+timestamp=2026-12-25T21:03:24Z action=deny src=198.51.100.7 dst=10.0.0.5 dport=53
+timestamp=2026-12-25T21:03:25Z action=deny src=198.51.100.7 dst=10.0.0.5 dport=80
+timestamp=2026-12-25T21:03:26Z action=deny src=198.51.100.7 dst=10.0.0.5 dport=110
+timestamp=2026-12-25T21:03:27Z action=deny src=198.51.100.7 dst=10.0.0.5 dport=143
+timestamp=2026-12-25T21:03:28Z action=deny src=198.51.100.7 dst=10.0.0.5 dport=443
+timestamp=2026-12-25T21:03:29Z action=deny src=198.51.100.7 dst=10.0.0.5 dport=445
+timestamp=2026-12-25T21:03:30Z action=deny src=198.51.100.7 dst=10.0.0.5 dport=3389
+timestamp=2026-12-25T21:03:31Z action=deny src=198.51.100.7 dst=10.0.0.5 dport=8080
+Dec 25 21:10:00 srv-01 sshd[123]: Failed password for invalid user root from 192.0.2.55 port 51000 ssh2
+{linha quebrada
