@@ -2,6 +2,26 @@
 
 Todas as mudanças relevantes do ORI SIEM são documentadas aqui.
 
+## [1.0.5] - 2026-12-26
+
+Qualidade estática e cobertura.
+
+### Corrigido
+
+- `pyproject.toml`: `per-file-ignores` no ruff com motivo escrito — S310 em
+  `net.py`/`actions.py`/`backends.py` (openers só após `check_public_https`),
+  B008 em `api.py` (Depends é padrão FastAPI), S105 em `detect/condition.py`
+  (variável léxica `token`, não segredo), S101 em `tests/*`.
+- `.github/workflows/ci.yml`: step de ruff passa a usar a config do pyproject
+  (`ruff check orisiem tests`), em vez de `--select` na linha de comando.
+
+### Adicionado
+
+- `tests/test_pipeline.py`: 12 testes de `Pipeline.ingest` (quarentena, alerta,
+  caso automático, dedup, isolamento por tenant, dict, correlação em lote),
+  `normalize` (aliases, outcome, inferência) e tempo/severidade.
+- `tests/test_cli.py`: 3 testes de `demo`, `rules` e `ingest`.
+
 ## [1.0.4] - 2026-12-26
 
 Correção de segurança/robustez em `check_public_https`.

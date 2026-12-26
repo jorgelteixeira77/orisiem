@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "orisiem"
-version = "1.0.4"
+version = "1.0.5"
 description = "ORI SIEM - nucleo SIEM/SOAR open source, em portugues, seguro por padrao"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -49,6 +49,20 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E9", "F", "B", "S"]
 ignore = ["E501", "S101"]
+
+# Ignorados por arquivo, com motivo (nao suprimir regra de seguranca real):
+# - S310: openers usam urllib somente apos check_public_https() (HTTPS + destino
+#   publico + sem redirect); o audit e falso positivo.
+# - B008: Depends() em default de parametro e o padrao do FastAPI.
+# - S105: variavel local 'token' em condition.py e token lexico do parser de
+#   condicao, nao segredo.
+[tool.ruff.lint.per-file-ignores]
+"orisiem/net.py" = ["S310"]
+"orisiem/actions.py" = ["S310"]
+"orisiem/backends.py" = ["S310"]
+"orisiem/api.py" = ["B008"]
+"orisiem/detect/condition.py" = ["S105"]
+"tests/*" = ["S101"]
 
 [tool.bandit]
 exclude_dirs = ["tests"]
