@@ -44,6 +44,17 @@ id: auth-falha-001            # obrigatório e único
 | `re` | Regex (case-insensitive) | `process.command_line\|re: '\bnc(at)?\s'` |
 | `glob` | Curinga `*` e `?` | `host.name\|glob: srv-*` |
 
+### Semântica de lista
+
+- **Lista no valor atual** (o campo do evento é uma lista): **OR** entre os itens,
+  em qualquer operador — inclusive `in`.
+- **Lista no valor esperado**: **OR** entre as opções, exceto em `in`, onde a lista
+  é o conjunto de opções procurado no valor atual.
+
+Exemplo: `destination.port|in: [22, 3389]` casa quando o evento traz `22`, `"22"`,
+`3389` ou `"3389"`. Já um evento com `destination.port: ["22", "3389"]` também
+casa, porque a lista no valor atual é combinada com OR.
+
 Operador desconhecido ou regex inválida levanta `RuleError`.
 
 ## Condição
@@ -81,6 +92,15 @@ id: corr-bruteforce-001
 Depois de disparar, a regra entra em **cooldown** de uma janela e o buffer é limpo.
 A janela é mantida em ordem por timestamp (`bisect`), então evento fora de ordem
 não corrompe a contagem.
+
+## Tempo do evento
+
+| Origem | Como é interpretado |
+|---|---|
+| ISO-8601 (`2026-12-26T12:00:05Z`) | Direto, em UTC |
+| Epoch em segundos, ms, µs ou ns | Detectado pela magnitude |
+| Syslog RFC 3164 sem ano (`Dec 25 21:00:00`) | Ano corrente; se cair no futuro, ano anterior |
+| Ausente ou inválido | Hora de ingestão |
 
 ## Quando o alerta é emitido
 
