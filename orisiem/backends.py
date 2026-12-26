@@ -57,13 +57,19 @@ class OpenSearchBackend:
 
     def __init__(self, url: str, index_prefix: str = "ori-events",
                  timeout: float = 10.0, allow_private: bool = False,
-                 transport: Transport | None = None) -> None:
-        """Valida a URL (HTTPS publico por padrao) e configura o transporte."""
+                 transport: Transport | None = None,
+                 resolve_dns: bool = True) -> None:
+        """Valida a URL e configura o transporte.
+
+        Por padrao exige HTTPS publico e resolve o DNS (`resolve_dns=True`).
+        `allow_private=True` aceita http:// e host interno (cluster local);
+        `resolve_dns=False` pula a resolucao (testes offline).
+        """
         if allow_private:
             if not str(url).startswith(("https://", "http://")):
                 raise ConnectorError("URL do OpenSearch precisa comecar com http(s)://")
         else:
-            check_public_https(str(url))
+            check_public_https(str(url), resolve=resolve_dns)
         self.url = str(url).rstrip("/")
         self.index_prefix = index_prefix
         self.timeout = float(timeout)

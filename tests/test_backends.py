@@ -18,6 +18,12 @@ SEARCH_OK = json.dumps({
 }).encode("utf-8")
 
 
+def make_backend(transport, **kwargs) -> OpenSearchBackend:
+    """Cria backend HTTPS publico sem DNS (testes offline)."""
+    return OpenSearchBackend("https://os.exemplo.invalid", transport=transport,
+                             resolve_dns=False, **kwargs)
+
+
 class FakeTransport:
     """Transporte falso que grava as chamadas e devolve a resposta dada."""
 
@@ -38,17 +44,31 @@ class TestOpenSearchBackend(unittest.TestCase):
         with self.assertRaises(ConnectorError):
             OpenSearchBackend("http://localhost:9200")
 
+    def test_recusa_host_local_por_padrao(self):
+        """Sem allow_private, host localhost e recusado."""
+        with self.assertRaises(ConnectorError):
+            OpenSearchBackend("https://localhost:9200")
+
+    def test_recusa_ip_interno_por_padrao(self):
+        """Sem allow_private, IP loopback e recusado."""
+        with self.assertRaises(ConnectorError):
+            OpenSearchBackend("https://127.0.0.1:9200")
+
     def test_allow_private_aceita_http_local(self):
         """Com allow_private, cluster local http e aceito."""
         backend = OpenSearchBackend("http://localhost:9200/", allow_private=True,
                                     transport=FakeTransport())
         self.assertEqual(backend.url, "http://localhost:9200")
 
+    def test_hostname_publico_com_resolucao_desligada(self):
+        """Hostname publico e aceito quando resolve_dns=False."""
+        backend = make_backend(FakeTransport())
+        self.assertEqual(backend.url, "https://os.exemplo.invalid")
+
     def test_add_event_indexa_no_indice_do_tenant(self):
         """add_event faz POST no indice do tenant com tenant_id no documento."""
         transport = FakeTransport()
-        backend = OpenSearchBackend("https://os.exemplo.invalid", allow_private=False,
-                                    transport=transport)
+        backend = make_backend(transport)
         backend.add_event(Event(fields={"source.ip": "203.0.113.5"}, timestamp=NOW,
                                 source="json", tenant_id="Cliente A"))
         url, body, headers, _ = transport.calls[0]
@@ -61,8 +81,7 @@ class TestOpenSearchBackend(unittest.TestCase):
     def test_events_consulta_e_mapeia_hits(self):
         """events faz _search e devolve o formato do Store."""
         transport = FakeTransport(SEARCH_OK)
-        backend = OpenSearchBackend("https://os.exemplo.invalid", allow_private=False,
-                                    transport=transport)
+        backend = make_backend(transport)
         items = backend.events("t1", limit=10)
         url, body, _, _ = transport.calls[0]
         self.assertTrue(url.endswith("/ori-events-t1/_search"))
@@ -75,8 +94,7 @@ class TestOpenSearchBackend(unittest.TestCase):
 
     def test_resposta_invalida_vira_connector_error(self):
         """Corpo que nao e JSON levanta ConnectorError."""
-        backend = OpenSearchBackend("https://os.exemplo.invalid", allow_private=False,
-                                    transport=FakeTransport(b"<html>erro</html>"))
+        backend = make_backend(FakeTransport(b"<html>erro</html>"))
         with self.assertRaises(ConnectorError):
             backend.events("t1")
 
@@ -85,16 +103,13 @@ class TestOpenSearchBackend(unittest.TestCase):
         def boom(*_args):
             raise OSError("conexao recusada")
 
-        backend = OpenSearchBackend("https://os.exemplo.invalid", allow_private=False,
-                                    transport=boom)
+        backend = make_backend(boom)
         with self.assertRaises(ConnectorError):
             backend.add_event(Event(fields={}, tenant_id="t1"))
 
     def test_satisfaz_protocolo(self):
         """OpenSearchBackend cumpre o protocolo EventBackend."""
-        backend = OpenSearchBackend("https://os.exemplo.invalid", allow_private=False,
-                                    transport=FakeTransport())
-        self.assertIsInstance(backend, EventBackend)
+        self.assertIsInstance(make_backend(FakeTransport()), EventBackend)
 
 
 class TestBackedStore(unittest.TestCase):
@@ -103,8 +118,7 @@ class TestBackedStore(unittest.TestCase):
     def test_delega_eventos_ao_backend(self):
         """add_event e events passam pelo backend; casos seguem no Store."""
         transport = FakeTransport(SEARCH_OK)
-        backend = OpenSearchBackend("https://os.exemplo.invalid", allow_private=False,
-                                    transport=transport)
+        backend = make_backend(transport)
         store = BackedStore(backend=backend)
         store.add_event(Event(fields={"source.ip": "203.0.113.5"}, tenant_id="t1"))
         self.assertEqual(len(transport.calls), 1)

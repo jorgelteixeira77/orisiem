@@ -1,12 +1,19 @@
 """Utilidades de rede: validacao de destino publico e download HTTPS.
 
-Usadas pelos conectores de saida (webhook) e pelos conectores de feed.
-So aceitam HTTPS; recusam host interno, loopback e link-local; nao seguem
-redirecionamento (um 302 poderia levar a requisicao a destino interno).
+Usadas pelos conectores de saida (webhook, backend) e pelos conectores
+de feed. So aceitam HTTPS; recusam host interno, loopback e link-local;
+nao seguem redirecionamento (um 302 poderia levar a requisicao a destino
+interno).
+
+Quando o host e um **nome** (nao IP literal), ``check_public_https``
+resolve o DNS por padrao e recusa se algum endereco for interno. Passe
+``resolve=False`` apenas em testes offline ou quando a resolucao nao
+estiver disponivel.
 """
 from __future__ import annotations
 
 import ipaddress
+import socket
 import time
 import urllib.request
 from urllib.parse import urlsplit
@@ -21,7 +28,11 @@ _INTERNAL_NETS = tuple(
 
 
 def is_internal_ip(value: str) -> bool:
-    """True para IP interno, loopback ou link-local (invalido tambem conta)."""
+    """True para IP interno, loopback ou link-local (valor nao-IP tambem conta).
+
+    Use apenas com IP ja validado ou quando o valor invalido deva ser tratado
+    como inseguro. Para hostnames, use :func:`check_public_https`.
+    """
     try:
         parsed = ipaddress.ip_address(str(value).strip("[]"))
     except ValueError:
@@ -31,8 +42,22 @@ def is_internal_ip(value: str) -> bool:
     return any(parsed in net for net in _INTERNAL_NETS if parsed.version == net.version)
 
 
-def check_public_https(url: str) -> None:
-    """Recusa URL que nao seja https ou cujo host seja interno."""
+def is_ip_literal(value: str) -> bool:
+    """True se o texto for um IP (v4 ou v6) valido."""
+    try:
+        ipaddress.ip_address(str(value).strip("[]"))
+    except ValueError:
+        return False
+    return True
+
+
+def check_public_https(url: str, resolve: bool = True) -> None:
+    """Recusa URL que nao seja https, host interno ou que resolva para interno.
+
+    `resolve=True` (padrao) faz resolucao DNS do nome e recusa se qualquer
+    endereco resolvido for interno. `resolve=False` aceita o nome sem
+    resolver (uso em testes offline).
+    """
     parts = urlsplit(url)
     if parts.scheme != "https":
         raise ConnectorError("URL exige https://")
@@ -41,8 +66,19 @@ def check_public_https(url: str) -> None:
         raise ConnectorError("URL sem host valido")
     if host == "localhost" or host.endswith((".local", ".internal", ".localhost")):
         raise ConnectorError(f"host interno recusado: {host}")
-    if is_internal_ip(host):
-        raise ConnectorError(f"destino interno recusado: {host}")
+    if is_ip_literal(host):
+        if is_internal_ip(host):
+            raise ConnectorError(f"destino interno recusado: {host}")
+        return
+    if not resolve:
+        return
+    try:
+        infos = socket.getaddrinfo(host, parts.port or 443, type=socket.SOCK_STREAM)
+    except OSError as exc:
+        raise ConnectorError(f"nao foi possivel resolver {host!r}: {exc}") from exc
+    for info in infos:
+        if is_internal_ip(str(info[4][0])):
+            raise ConnectorError(f"destino interno recusado: {info[4][0]}")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
