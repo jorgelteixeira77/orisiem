@@ -1,4 +1,14 @@
-"""Avaliador de condicoes estilo Sigma - parser recursivo, sem eval()."""
+"""Avaliador de condicoes estilo Sigma - parser recursivo, sem eval().
+
+Gramatica aceita:
+    expr   := or
+    or     := and ( 'or' and )*
+    and    := not ( 'and' not )*
+    not    := 'not' not | atomo
+    atomo  := '(' expr ')' | ('1'|'all') 'of' padrao | NOME_DE_SELECAO
+
+Onde ``padrao`` e um glob de selecao (``sel_*``) ou a palavra ``them``.
+"""
 from __future__ import annotations
 
 import fnmatch
@@ -20,20 +30,24 @@ class _Parser:
         self.pos = 0
 
     def peek(self) -> str | None:
+        """Devolve o proximo token sem consumir (None no fim)."""
         return self.tokens[self.pos] if self.pos < len(self.tokens) else None
 
     def take(self) -> str:
+        """Consome e devolve o proximo token."""
         token = self.tokens[self.pos]
         self.pos += 1
         return token
 
     def parse(self) -> bool:
+        """Avalia a expressao inteira e recusa tokens excedentes."""
         value = self.parse_or()
         if self.pos != len(self.tokens):
             raise RuleError(f"tokens excedentes na condicao: {' '.join(self.tokens[self.pos:])}")
         return value
 
     def parse_or(self) -> bool:
+        """Resolve a disjuncao (menor precedencia)."""
         value = self.parse_and()
         while (self.peek() or "").lower() == "or":
             self.take()
@@ -41,6 +55,7 @@ class _Parser:
         return value
 
     def parse_and(self) -> bool:
+        """Resolve a conjuncao."""
         value = self.parse_not()
         while (self.peek() or "").lower() == "and":
             self.take()
@@ -48,12 +63,14 @@ class _Parser:
         return value
 
     def parse_not(self) -> bool:
+        """Resolve a negacao unaria."""
         if (self.peek() or "").lower() == "not":
             self.take()
             return not self.parse_not()
         return self.parse_atom()
 
     def parse_atom(self) -> bool:
+        """Resolve parenteses, 'N of padrao' ou nome de selecao."""
         token = self.peek()
         if token is None:
             raise RuleError("condicao incompleta")
@@ -86,7 +103,11 @@ class _Parser:
 
 
 def evaluate(expression: str, results: Mapping[str, bool]) -> bool:
-    """Avalia a expressao booleana sobre o mapa de selecoes."""
+    """Avalia a expressao booleana sobre o mapa de selecoes.
+
+    Levanta RuleError para expressao vazia, longa demais, com selecao
+    desconhecida ou parentese aberto.
+    """
     tokens = _TOKEN.findall(expression or "")
     if not tokens:
         raise RuleError("condicao vazia")

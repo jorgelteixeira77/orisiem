@@ -1,4 +1,9 @@
-"""Pipeline: parse -> normalize -> detect -> enrich -> score -> persist -> case."""
+"""Pipeline: parse -> normalize -> detect -> enrich -> score -> persist -> case.
+
+Cada registro bruto passa por: parse_record, normalize, criacao do Event,
+avaliacao do Engine, enriquecimento por CTI, scoring de risco,
+deduplicacao e, quando o score passa de ``auto_case_score``, abertura de caso.
+"""
 from __future__ import annotations
 
 import hashlib
@@ -18,10 +23,12 @@ from .store import Store
 
 
 def _raw_ref(text: str) -> str:
+    """Hash curto do registro bruto, guardado no Event para rastreabilidade."""
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
 def _number(value: Any, default: float) -> float:
+    """Converte para float com fallback (campo ausente ou nao numerico)."""
     try:
         return float(value)
     except (TypeError, ValueError):
@@ -29,10 +36,12 @@ def _number(value: Any, default: float) -> float:
 
 
 def _scope(event: Event) -> float:
+    """Componente de escopo/impacto: 80 quando severity_id >= 4, senao 60."""
     return 80.0 if int(_number(event.get("severity_id"), 0)) >= 4 else 60.0
 
 
 def _corroboration(event: Event) -> float:
+    """Componente de corroboracao: 70 com usuario+origem ou origem+destino, senao 50."""
     user = event.get("user.name")
     src = event.get("source.ip")
     dst = event.get("destination.ip")
@@ -57,7 +66,10 @@ class Pipeline:
     auto_case_score: int = 70
 
     def ingest(self, tenant_id: str, records: Iterable[str | Mapping[str, Any]]) -> dict[str, Any]:
-        """Processa registros do tenant e devolve o resumo do lote."""
+        """Processa registros do tenant e devolve o resumo do lote.
+
+        Retorno: received, parsed, quarantined, alerts e cases.
+        """
         received = parsed = 0
         quarantined: list[dict[str, Any]] = []
         new_alerts: list[Alert] = []

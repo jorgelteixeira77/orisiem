@@ -1,6 +1,10 @@
 """Correlacao temporal sobre acertos de regras de deteccao.
 
-Tipos: event_count, value_count, temporal_ordered.
+Tipos suportados:
+- ``event_count``: N acertos das regras listadas na janela.
+- ``value_count``: N valores distintos de ``correlation.field``.
+- ``temporal_ordered``: acertos na ordem declarada em ``correlation.rules``
+  (este tipo NAO usa ``threshold``).
 """
 from __future__ import annotations
 
@@ -88,25 +92,30 @@ class Correlator:
         return alerts
 
     def _threshold_met(self, rule: Rule, hits: list[_Hit]) -> bool:
-        """Verifica se os acertos da janela atingem o limiar da regra."""
+        """Diz se os acertos da janela atingem o limiar da regra.
+
+        temporal_ordered nao usa threshold: a condicao e a sequencia completa
+        das regras declaradas, na ordem.
+        """
         corr = rule.correlation or {}
+        kind = corr["type"]
+        if kind == "temporal_ordered":
+            wanted = list(corr.get("rules") or ())
+            idx = 0
+            for hit in hits:
+                if idx < len(wanted) and hit.rule_id == wanted[idx]:
+                    idx += 1
+            return idx == len(wanted)
+
         thr = corr.get("threshold") or {}
         limit = int(thr["gt"]) + 1 if "gt" in thr else int(thr.get("gte", 0) or 0)
         if limit <= 0:
             raise RuleError(f"{rule.id}: threshold deve ser positivo")
-        kind = corr["type"]
         if kind == "event_count":
             return len(hits) >= limit
-        if kind == "value_count":
-            field = corr["field"]
-            distinct = {h.event.get(field) for h in hits if h.event.get(field) is not None}
-            return len(distinct) >= limit
-        wanted = list(corr.get("rules") or ())
-        idx = 0
-        for hit in hits:
-            if idx < len(wanted) and hit.rule_id == wanted[idx]:
-                idx += 1
-        return idx == len(wanted)
+        field = corr["field"]
+        distinct = {h.event.get(field) for h in hits if h.event.get(field) is not None}
+        return len(distinct) >= limit
 
     @staticmethod
     def _make_alert(rule: Rule, hits: list[_Hit], group_by: list[str], key: tuple) -> Alert:
