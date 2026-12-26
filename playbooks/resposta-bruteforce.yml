@@ -1,0 +1,22 @@
+id: pb-resposta-bruteforce
+title: Resposta a forca bruta de autenticacao
+trigger:
+  rule_ids: [corr-bruteforce-001]
+  min_severity: high
+steps:
+  - id: enriquecer
+    action: enrich.ip
+    params: {ip: "{{ alert.context.source.ip }}"}
+    on_error: continue
+  - id: notificar
+    action: notify.webhook
+    params:
+      url: "https://exemplo.invalid/hook"
+      text: "{{ alert.title }} ({{ alert.context.source.ip }})"
+  - id: bloquear
+    action: firewall.block_ip
+    requires_approval: true
+    params:
+      ip: "{{ alert.context.source.ip }}"
+      minutes: 60
+      reason: "forca bruta de autenticacao"

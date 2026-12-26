@@ -1,22 +1,23 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "orisiem"
-version = "1.0.0"
+version = "1.0.1"
 description = "ORI SIEM - nucleo SIEM/SOAR open source, em portugues, seguro por padrao"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["PyYAML>=6.0,<7"]
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{ name = "Jorge Teixeira e contribuidores" }]
 keywords = ["siem", "soar", "soc", "cti", "cybersecurity", "mitre-attack", "ocsf"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
   "Intended Audience :: Information Technology",
-  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",

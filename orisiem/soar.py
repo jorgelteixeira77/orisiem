@@ -40,6 +40,17 @@ def render(template: str, context: Mapping[str, Any]) -> str:
     return _TEMPLATE.sub(lambda m: resolve(m.group(1)), template)
 
 
+def render_deep(value: Any, context: Mapping[str, Any]) -> Any:
+    """Aplica `render` recursivamente em strings, dicts e listas."""
+    if isinstance(value, str):
+        return render(value, context)
+    if isinstance(value, Mapping):
+        return {key: render_deep(item, context) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [render_deep(item, context) for item in value]
+    return value
+
+
 @dataclass(frozen=True, slots=True)
 class Step:
     """Passo de playbook."""
@@ -134,7 +145,7 @@ class Execution:
 
 
 class Runner:
-    """Executa playbooks com aprovacao e idempotencia."""
+    """Executa playbooks com aprovacao, retries e idempotencia."""
 
     def __init__(self, registry: ActionRegistry, approved_steps: Iterable[str] = ()):
         self.registry = registry
@@ -149,13 +160,21 @@ class Runner:
                 execution.trail.append({"step": step.id, "status": "awaiting_approval"})
                 execution.status = "paused_approval"
                 break
-            params = {k: render(v, context) if isinstance(v, str) else v
-                      for k, v in step.params.items()}
-            try:
-                result = self.registry.run(step.action, params)
-                execution.trail.append({"step": step.id, "status": "ok", "result": result})
-            except ConnectorError as exc:
-                execution.trail.append({"step": step.id, "status": "error", "error": str(exc)})
+            params = render_deep(dict(step.params), context)
+            attempts = max(0, int(step.retries)) + 1
+            last_error: str | None = None
+            for attempt in range(attempts):
+                try:
+                    result = self.registry.run(step.action, params)
+                except ConnectorError as exc:
+                    last_error = str(exc)
+                    continue
+                execution.trail.append({"step": step.id, "status": "ok",
+                                        "result": result, "attempts": attempt + 1})
+                break
+            else:
+                execution.trail.append({"step": step.id, "status": "error",
+                                        "error": last_error, "attempts": attempts})
                 if step.on_error == "stop":
                     execution.status = "error"
                     break

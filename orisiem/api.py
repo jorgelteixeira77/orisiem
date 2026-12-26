@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from .pipeline import Pipeline
+from .ratelimit import FixedWindowLimiter
 from .store import Store
 from .tenancy import Principal, lookup
 
@@ -35,14 +36,22 @@ if _HAS_FASTAPI:  # pragma: no cover - exercitado em tests/test_api.py
         note: str | None = None
 
     def create_app(pipeline: Pipeline, store: Store,
-                   principals: dict[str, Principal]) -> "FastAPI":
-        """Monta a aplicacao com as rotas do nucleo."""
-        app = FastAPI(title="ORI SIEM", version="1.0.0")
+                   principals: dict[str, Principal],
+                   rate_limit_per_minute: int = 0) -> "FastAPI":
+        """Monta a aplicacao com as rotas do nucleo.
+
+        `rate_limit_per_minute` > 0 ativa limite por chave (janela fixa de 60 s)
+        e responde 429 quando excedido.
+        """
+        app = FastAPI(title="ORI SIEM", version="1.0.1")
+        limiter = FixedWindowLimiter(rate_limit_per_minute) if rate_limit_per_minute > 0 else None
 
         def current(x_api_key: str = Header(..., alias="X-API-Key")) -> Principal:
             principal = lookup(principals, x_api_key)
             if principal is None:
                 raise HTTPException(status_code=401, detail="chave de API invalida")
+            if limiter is not None and not limiter.allow(x_api_key):
+                raise HTTPException(status_code=429, detail="limite de requisicoes excedido")
             return principal
 
         def require(principal: Principal, permission: str) -> None:

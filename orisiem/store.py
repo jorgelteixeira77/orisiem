@@ -1,4 +1,9 @@
-"""Persistencia: casos e auditoria em SQLite; eventos e alertas em memoria."""
+"""Persistencia: casos e auditoria em SQLite; eventos e alertas em memoria.
+
+Eventos e alertas sao guardados em janelas (deque) separadas por tenant,
+com tamanho maximo configuravel. Consultas por tenant custam O(limit),
+nao O(total de eventos).
+"""
 from __future__ import annotations
 
 import hashlib
@@ -8,6 +13,7 @@ import threading
 import uuid
 from collections import deque
 from datetime import timedelta
+from itertools import islice
 from typing import Any
 
 from .models import Alert, Event, utcnow
@@ -26,8 +32,10 @@ class Store:
         self._conn.row_factory = sqlite3.Row
         if path != ":memory:":
             self._conn.execute("PRAGMA journal_mode=WAL")
-        self._events: deque[Event] = deque(maxlen=max_events)
-        self._alerts: deque[Alert] = deque(maxlen=max_alerts)
+        self._max_events = max_events
+        self._max_alerts = max_alerts
+        self._events: dict[str, deque[Event]] = {}
+        self._alerts: dict[str, deque[Alert]] = {}
         self._dedup: dict[str, None] = {}
         self._schema()
 
@@ -49,14 +57,20 @@ class Store:
                     prev_hash TEXT NOT NULL, hash TEXT NOT NULL)""")
 
     def add_event(self, event: Event) -> None:
-        """Guarda o evento na janela em memoria."""
-        self._events.append(event)
+        """Guarda o evento na janela em memoria do tenant."""
+        bucket = self._events.get(event.tenant_id)
+        if bucket is None:
+            bucket = deque(maxlen=self._max_events)
+            self._events[event.tenant_id] = bucket
+        bucket.append(event)
 
     def events(self, tenant_id: str, limit: int = 100) -> list[dict[str, Any]]:
-        """Lista os eventos recentes do tenant."""
-        items = [e for e in self._events if e.tenant_id == tenant_id]
+        """Lista os eventos recentes do tenant, mais novos primeiro."""
+        bucket = self._events.get(tenant_id)
+        if not bucket:
+            return []
         return [{"id": e.id, "timestamp": e.timestamp.isoformat(), "source": e.source,
-                 "fields": dict(e.fields)} for e in reversed(items[-limit:])]
+                 "fields": dict(e.fields)} for e in islice(reversed(bucket), limit)]
 
     def add_alert(self, alert: Alert) -> bool:
         """Persiste o alerta; devolve False se for duplicado pela dedup_key."""
@@ -67,13 +81,19 @@ class Store:
                 self._dedup[alert.dedup_key] = None
                 if len(self._dedup) > _MAX_DEDUP:
                     self._dedup.pop(next(iter(self._dedup)))
-            self._alerts.append(alert)
+            bucket = self._alerts.get(alert.tenant_id)
+            if bucket is None:
+                bucket = deque(maxlen=self._max_alerts)
+                self._alerts[alert.tenant_id] = bucket
+            bucket.append(alert)
             return True
 
     def alerts(self, tenant_id: str, limit: int = 100) -> list[dict[str, Any]]:
-        """Lista os alertas recentes do tenant."""
-        items = [a for a in self._alerts if a.tenant_id == tenant_id]
-        return [a.to_dict() for a in reversed(items[-limit:])]
+        """Lista os alertas recentes do tenant, mais novos primeiro."""
+        bucket = self._alerts.get(tenant_id)
+        if not bucket:
+            return []
+        return [a.to_dict() for a in islice(reversed(bucket), limit)]
 
     @staticmethod
     def _case(row: sqlite3.Row) -> dict[str, Any]:

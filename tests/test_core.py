@@ -10,7 +10,7 @@ from orisiem.dedup import dedup_key
 from orisiem.detect.condition import evaluate
 from orisiem.detect.operators import match_value
 from orisiem.detect.rule import load_rules
-from orisiem.errors import ConfigError, ParseError, RuleError
+from orisiem.errors import ConfigError, ConnectorError, ParseError, RuleError
 from orisiem.indicators import Indicator, IndicatorStore
 from orisiem.ingest import parse_record
 from orisiem.models import Alert, Event, utcnow
@@ -19,7 +19,9 @@ from orisiem.risk import band, exposure_score, incident_score
 from orisiem.store import Store
 from orisiem.tenancy import lookup, parse_api_keys
 
-RULES = Path(__file__).resolve().parents[1] / "rules"
+ROOT = Path(__file__).resolve().parents[1]
+RULES = ROOT / "rules"
+PLAYBOOKS = ROOT / "playbooks"
 NOW = datetime(2026, 12, 26, 12, 0, tzinfo=timezone.utc)
 
 
@@ -263,6 +265,20 @@ class TestDedupEStore(unittest.TestCase):
         self.assertEqual(store.list_cases("t2"), [])
         self.assertEqual(len(store.list_cases("t1")), 1)
 
+    def test_eventos_isolados_por_tenant(self):
+        """Evento de um tenant nao aparece na consulta de outro."""
+        store = Store()
+        store.add_event(Event(fields={"source.ip": "203.0.113.5"}, tenant_id="t1"))
+        self.assertEqual(len(store.events("t1")), 1)
+        self.assertEqual(store.events("t2"), [])
+
+    def test_janela_respeita_maxlen(self):
+        """Janela por tenant descarta os eventos mais antigos no limite."""
+        store = Store(max_events=2)
+        for i in range(3):
+            store.add_event(Event(fields={"n": i}, tenant_id="t1"))
+        self.assertEqual(len(store.events("t1")), 2)
+
 
 class TestTenancy(unittest.TestCase):
     """RBAC por chave de API."""
@@ -328,10 +344,57 @@ class TestSoar(unittest.TestCase):
 
     def test_acao_nao_registrada_e_recusada(self):
         """Acao fora da allowlist e recusada com ConnectorError."""
-        from orisiem.errors import ConnectorError
         from orisiem.soar import ActionRegistry
         with self.assertRaises(ConnectorError):
             ActionRegistry().run("shell.exec", {})
+
+    def test_render_aninhado(self):
+        """Params aninhados (dict dentro de dict) tambem sao renderizados."""
+        from orisiem.soar import ActionRegistry, Playbook, Runner, Step
+        captured: dict = {}
+        registry = ActionRegistry(dry_run=True)
+        registry.register("captura", lambda p: captured.update(p) or {"status": "ok"})
+        playbook = Playbook(
+            id="pb3", title="t", trigger={},
+            steps=(Step(id="s1", action="captura",
+                        params={"texto": "{{ alert.title }}",
+                                "nested": {"ip": "{{ alert.context.source.ip }}"}}),))
+        Runner(registry).run(playbook, Alert(rule_id="r1", title="titulo", severity="high",
+                                             event_ids=("e1",),
+                                             context={"source.ip": "203.0.113.10"}))
+        self.assertEqual(captured["texto"], "titulo")
+        self.assertEqual(captured["nested"]["ip"], "203.0.113.10")
+
+    def test_retry_reexecuta_passo(self):
+        """Passo com retries repete a acao apos ConnectorError."""
+        from orisiem.soar import ActionRegistry, Playbook, Runner, Step
+        calls = {"n": 0}
+
+        def flaky(params):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise ConnectorError("falha temporaria")
+            return {"status": "ok"}
+
+        registry = ActionRegistry(dry_run=True)
+        registry.register("flaky", flaky)
+        playbook = Playbook(id="pb2", title="t", trigger={},
+                            steps=(Step(id="s1", action="flaky", retries=1),))
+        execution = Runner(registry).run(
+            playbook, Alert(rule_id="r1", title="t", severity="high", event_ids=("e1",)))
+        self.assertEqual(execution.status, "ok")
+        self.assertEqual(execution.trail[0]["attempts"], 2)
+        self.assertEqual(calls["n"], 2)
+
+    def test_carrega_playbook_exemplo(self):
+        """Playbook de exemplo carrega e o gatilho casa com alerta de forca bruta."""
+        from orisiem.soar import load_playbooks
+        playbooks = load_playbooks([PLAYBOOKS])
+        self.assertEqual(len(playbooks), 1)
+        self.assertEqual(playbooks[0].id, "pb-resposta-bruteforce")
+        self.assertTrue(playbooks[0].triggered_by(
+            Alert(rule_id="corr-bruteforce-001", title="t", severity="high",
+                  event_ids=("e1",))))
 
 
 if __name__ == "__main__":

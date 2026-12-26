@@ -3,5 +3,5 @@
 Pacote principal: ingestao, normalizacao, deteccao, correlacao,
 risco, SOAR e persistencia. Dependencia externa unica: PyYAML.
 """
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 __all__ = ["__version__"]

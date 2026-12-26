@@ -32,7 +32,7 @@ alertante = '{"@timestamp":"2026-12-26T12:00:00Z","process":{"command_line":' \
 
 @unittest.skipUnless(_HAS, "extra 'api' ou httpx2 nao instalado")
 class TestApi(unittest.TestCase):
-    """Fluxo HTTP com RBAC e isolamento por tenant."""
+    """Fluxo HTTP com RBAC, isolamento por tenant e rate limit."""
 
     def setUp(self):
         """Cria app, store em memoria e cliente de teste."""
@@ -64,6 +64,17 @@ class TestApi(unittest.TestCase):
         response = self.client.post("/v1/cases", json={"title": "Caso teste"},
                                     headers={"X-API-Key": "chave-viewer-1"})
         self.assertEqual(response.status_code, 403)
+
+    def test_rate_limit_por_chave(self):
+        """Com limite configurado, a terceira chamada da mesma chave recebe 429."""
+        from orisiem.api import create_app
+        store = Store()
+        client = TestClient(create_app(Pipeline(Engine(load_rules([RULES])), store),
+                                       store, KEYS, rate_limit_per_minute=2))
+        headers = {"X-API-Key": "chave-admin-1"}
+        self.assertEqual(client.get("/v1/alerts", headers=headers).status_code, 200)
+        self.assertEqual(client.get("/v1/alerts", headers=headers).status_code, 200)
+        self.assertEqual(client.get("/v1/alerts", headers=headers).status_code, 429)
 
 
 if __name__ == "__main__":
