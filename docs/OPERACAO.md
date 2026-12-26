@@ -39,6 +39,7 @@ pip install -e ".[api]"   # opcional
 |---|---|
 | `tests/test_core.py` | Parsers, operadores, condição, regras, correlação, risco, dedup, store, tenancy, CTI, SOAR (aprovação, render aninhado, retries, playbook) |
 | `tests/test_actions.py` | Ações SOAR padrão (dry-run, SSRF, blocklist, confinamento) e rate limit |
+| `tests/test_feeds.py` | Parsers KEV/EPSS/NVD/OSV/MISP/STIX, validação de rede, `VulnStore` |
 | `tests/test_api.py` | Healthz, chave inválida, ingest + isolamento, viewer sem permissão, rate limit 429 |
 
 A suíte da API é pulada automaticamente quando o extra `api` ou `httpx2` não
@@ -84,7 +85,7 @@ app = create_app(pipeline, store, principals, rate_limit_per_minute=600)
 
 | Fase | Entrega |
 |---|---|
-| Curto prazo | Conectores de feed (MISP, KEV, EPSS, NVD) para `IndicatorStore` |
+| Feito | Parsers de feed e `VulnStore` (KEV, EPSS, NVD, OSV, MISP, STIX) |
 | Curto prazo | Persistência de eventos em OpenSearch/ClickHouse |
 | Médio prazo | Executor persistente de playbooks |
 | Médio prazo | UI conectada à API (o dashboard atual é estático) |
@@ -98,6 +99,7 @@ app = create_app(pipeline, store, principals, rate_limit_per_minute=600)
 | `RuleError: id de regra duplicado` | Mesmo `id` em dois arquivos | Renomear |
 | `RuleError: operador desconhecido` | Modificador fora da allowlist | Ver `docs/REGRAS.md` |
 | `ConnectorError: acao nao permitida` | Ação fora do `ActionRegistry` | Registrar em `default_registry` |
+| `ParseError: KEV: JSON invalido` | Feed corrompido ou pagina de erro | Rever o download e a URL |
 | `RuntimeError: instale o extra 'api'` | FastAPI ausente | `pip install -e ".[api]"` |
 | API devolve 401 | Chave fora de `ORI_API_KEYS` | Conferir a spec |
 | API devolve 429 | Rate limit atingido | Aumentar `rate_limit_per_minute` ou esperar a janela |

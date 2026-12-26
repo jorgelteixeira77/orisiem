@@ -1,6 +1,6 @@
 # ORI SIEM — Índice da documentação
 
-Versão 1.0.1 · núcleo `orisiem` · Python 3.11+
+Versão 1.0.2 · núcleo `orisiem` · Python 3.11+
 
 | Documento | O que responde |
 |---|---|
@@ -8,6 +8,7 @@ Versão 1.0.1 · núcleo `orisiem` · Python 3.11+
 | [Modelo de dados](MODELO-DE-DADOS.md) | `Event`, `Alert`, `Case`, campos canônicos, deduplicação e retenção |
 | [Regras de detecção](REGRAS.md) | Sintaxe YAML, operadores, condição, correlação e como escrever/testar regra |
 | [SOAR](SOAR.md) | Playbooks, ações permitidas, aprovação humana e render de template |
+| [Feeds e vulnerabilidades](FEEDS.md) | Parsers KEV/EPSS/NVD/OSV/MISP/STIX e priorização por exposição |
 | [API](API.md) | Endpoints, autenticação, RBAC, exemplos e códigos de erro |
 | [Segurança](SEGURANCA.md) | Modelo de ameaça, controles, auditoria, segredos e isolamento |
 | [Operação](OPERACAO.md) | Instalação, execução, testes, backup, métricas e roadmap |
@@ -29,10 +30,13 @@ Versão 1.0.1 · núcleo `orisiem` · Python 3.11+
 | `orisiem/risk.py` | Score de incidente e de exposição | stdlib |
 | `orisiem/dedup.py` | Chave de deduplicação | stdlib |
 | `orisiem/indicators.py` | Indicadores CTI com TLP e validade | models |
+| `orisiem/feeds.py` | Parsers KEV, EPSS, NVD, OSV, MISP, STIX | indicators, errors |
+| `orisiem/vulns.py` | `VulnStore` e priorização de CVEs | feeds, risk |
+| `orisiem/net.py` | Validação de destino público e download HTTPS | errors |
 | `orisiem/store.py` | Casos + auditoria em SQLite; janelas por tenant | models |
 | `orisiem/tenancy.py` | RBAC e chaves de API | errors |
 | `orisiem/soar.py` | Playbooks, ações, retries e render seguro | models, errors |
-| `orisiem/actions.py` | Ações SOAR padrão com dry-run | soar, errors |
+| `orisiem/actions.py` | Ações SOAR padrão com dry-run | soar, net, errors |
 | `orisiem/ratelimit.py` | Limitador de taxa em memória | stdlib |
 | `orisiem/pipeline.py` | Fluxo completo | todos acima |
 | `orisiem/api.py` | HTTP (extra `api`) | pipeline, store, tenancy, ratelimit |

@@ -2,6 +2,26 @@
 
 Todas as mudanças relevantes do ORI SIEM são documentadas aqui.
 
+## [1.0.2] - 2026-12-26
+
+Conectores de feed e priorização de vulnerabilidades.
+
+### Adicionado
+
+- `orisiem/feeds.py`: parsers offline para CISA KEV (JSON), FIRST EPSS (CSV),
+  NVD 2.0 (JSON), OSV.dev (JSON), MISP (atributos JSON) e STIX 2.1 (bundle).
+- `orisiem/vulns.py`: `VulnStore` consolida KEV, EPSS e NVD por CVE e prioriza
+  com `exposure_score` (KEV vale 100; senão 100×EPSS; senão 0).
+- `orisiem/net.py`: validação de destino público (`check_public_https`,
+  `is_internal_ip`) e `fetch_text` (HTTPS público, sem redirect, backoff).
+- `tests/test_feeds.py`: 20 testes offline de parsers, rede e priorização.
+- `docs/FEEDS.md`.
+
+### Alterado
+
+- `orisiem/actions.py`: passa a usar `orisiem/net.py` (mesma lógica, sem
+  duplicação).
+
 ## [1.0.1] - 2026-12-26
 
 Endurecimento e correções após a auditoria do CI e revisão de código.
