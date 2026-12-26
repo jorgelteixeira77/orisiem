@@ -1,6 +1,6 @@
 # ORI SIEM — Índice da documentação
 
-Versão 1.0.0 · núcleo `orisiem` · Python 3.11+
+Versão 1.0.1 · núcleo `orisiem` · Python 3.11+
 
 | Documento | O que responde |
 |---|---|
@@ -29,11 +29,13 @@ Versão 1.0.0 · núcleo `orisiem` · Python 3.11+
 | `orisiem/risk.py` | Score de incidente e de exposição | stdlib |
 | `orisiem/dedup.py` | Chave de deduplicação | stdlib |
 | `orisiem/indicators.py` | Indicadores CTI com TLP e validade | models |
-| `orisiem/store.py` | Casos + auditoria em SQLite | models |
+| `orisiem/store.py` | Casos + auditoria em SQLite; janelas por tenant | models |
 | `orisiem/tenancy.py` | RBAC e chaves de API | errors |
-| `orisiem/soar.py` | Playbooks, ações, render seguro | models, errors |
+| `orisiem/soar.py` | Playbooks, ações, retries e render seguro | models, errors |
+| `orisiem/actions.py` | Ações SOAR padrão com dry-run | soar, errors |
+| `orisiem/ratelimit.py` | Limitador de taxa em memória | stdlib |
 | `orisiem/pipeline.py` | Fluxo completo | todos acima |
-| `orisiem/api.py` | HTTP (extra `api`) | pipeline, store, tenancy |
+| `orisiem/api.py` | HTTP (extra `api`) | pipeline, store, tenancy, ratelimit |
 | `orisiem/cli.py` | `demo`, `rules`, `ingest` | pipeline, detect |
 
 ## Fluxo em uma frase
@@ -48,3 +50,4 @@ Registro bruto → `parse_record` → `normalize` → `Event` → `Engine.proces
 - Docstrings em todos os módulos, classes e funções públicas.
 - Nomes de código em português quando são de domínio (regra, alerta, caso).
 - Regras YAML em `rules/`, uma família por arquivo.
+- Playbooks YAML em `playbooks/`.

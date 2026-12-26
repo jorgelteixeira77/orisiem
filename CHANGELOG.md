@@ -2,6 +2,40 @@
 
 Todas as mudanças relevantes do ORI SIEM são documentadas aqui.
 
+## [1.0.1] - 2026-12-26
+
+Endurecimento e correções após a auditoria do CI e revisão de código.
+
+### Corrigido
+
+- `match_value`: lista no valor atual agora combina por OR em qualquer operador
+  (inclusive `in`); antes `in` com lista no evento retornava False.
+- `parse_timestamp`: syslog RFC 3164 sem ano recebe o ano corrente (nunca 1900).
+- `tests/test_api.py`: import do `TestClient` protegido contra `RuntimeError`
+  (exige `httpx2`); os testes da API são pulados quando o pacote falta.
+- `Runner.run`: parâmetros aninhados (dict dentro de dict, listas) agora são
+  renderizados com `render_deep`.
+- `Runner.run`: `Step.retries` passou a ser usado (repete em `ConnectorError`) e a
+  trilha registra `attempts`.
+- `ActionRegistry.dry_run` deixou de ser decorativo: `default_registry` o aplica
+  em cada ação.
+- `pyproject.toml`: licença no formato PEP 639 (`license = "Apache-2.0"`,
+  `license-files`), sem classifier de licença; `setuptools>=77`.
+
+### Adicionado
+
+- `orisiem/actions.py`: ações SOAR padrão (`notify.webhook`, `notify.file`,
+  `ticket.create`, `case.add_note`, `firewall.block_ip`, `host.isolate`,
+  `enrich.ip`) com dry-run, validação de destino HTTPS/público e confinamento de
+  arquivo ao diretório base.
+- `orisiem/ratelimit.py`: `FixedWindowLimiter`; `create_app` aceita
+  `rate_limit_per_minute` (0 desliga) e responde 429.
+- `orisiem/store.py`: janelas de eventos e alertas indexadas por tenant
+  (consulta O(limit) em vez de O(total)).
+- `playbooks/resposta-bruteforce.yml`: playbook de exemplo.
+- Testes: render aninhado, retries, playbook de exemplo, ações padrão, rate limit,
+  isolamento de eventos por tenant, janela com `maxlen`.
+
 ## [1.0.0] - 2026-12-26
 
 Reescrita completa do núcleo. O pacote `siem_soar` foi substituído por `orisiem`,

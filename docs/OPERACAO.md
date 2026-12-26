@@ -24,14 +24,35 @@ pip install -e ".[api]"   # opcional
 | `python -m unittest discover -s tests -v` | Suíte de testes |
 | `orisiem ...` | Mesmo comando, via entry point instalado |
 
+## Estrutura de conteúdo
+
+| Diretório | Conteúdo |
+|---|---|
+| `rules/` | Regras YAML de detecção e correlação |
+| `playbooks/` | Playbooks SOAR YAML |
+| `tests/` | Testes offline |
+| `docs/` | Documentação |
+
 ## Testes
 
 | Arquivo | Cobre |
 |---|---|
-| `tests/test_core.py` | Parsers, operadores, condição, regras, correlação, risco, dedup, store, tenancy, CTI, SOAR |
-| `tests/test_api.py` | Healthz, chave inválida, ingest + isolamento, viewer sem permissão |
+| `tests/test_core.py` | Parsers, operadores, condição, regras, correlação, risco, dedup, store, tenancy, CTI, SOAR (aprovação, render aninhado, retries, playbook) |
+| `tests/test_actions.py` | Ações SOAR padrão (dry-run, SSRF, blocklist, confinamento) e rate limit |
+| `tests/test_api.py` | Healthz, chave inválida, ingest + isolamento, viewer sem permissão, rate limit 429 |
 
-A suíte da API é pulada automaticamente quando o extra `api` não está instalado.
+A suíte da API é pulada automaticamente quando o extra `api` ou `httpx2` não
+estão instalados.
+
+## API com rate limit
+
+```python
+from orisiem.api import create_app
+app = create_app(pipeline, store, principals, rate_limit_per_minute=600)
+```
+
+`0` (padrão) desliga. Resposta `429` quando a chave excede o limite na janela de
+60 segundos.
 
 ## CI
 
@@ -39,7 +60,7 @@ A suíte da API é pulada automaticamente quando o extra `api` não está instal
 
 | Job | Etapas |
 |---|---|
-| `testes` | Matriz 3.11/3.12/3.13, `compileall`, `orisiem rules`, `unittest` |
+| `testes` | Matriz 3.11/3.12/3.13, `compileall`, `orisiem rules`, `unittest`, `httpx2` best-effort |
 | `qualidade` | ruff, bandit, cobertura (fase 1, não bloqueante) |
 | `dashboard` | `node --check` e varredura de CDN/rede externa |
 
@@ -47,7 +68,8 @@ A suíte da API é pulada automaticamente quando o extra `api` não está instal
 
 - Casos e auditoria: arquivo SQLite (`Store("ori.sqlite")`), com WAL ligado.
 - Backup: copiar o arquivo com o processo parado, ou `sqlite3 .backup`.
-- Eventos e alertas são voláteis (memória) — retenção longa exige adaptador.
+- Eventos e alertas são voláteis (memória) — janela por tenant com `max_events`
+  e `max_alerts`; retenção longa exige adaptador externo.
 
 ## Métricas recomendadas
 
@@ -64,7 +86,7 @@ A suíte da API é pulada automaticamente quando o extra `api` não está instal
 |---|---|
 | Curto prazo | Conectores de feed (MISP, KEV, EPSS, NVD) para `IndicatorStore` |
 | Curto prazo | Persistência de eventos em OpenSearch/ClickHouse |
-| Médio prazo | Playbooks YAML com executor persistente |
+| Médio prazo | Executor persistente de playbooks |
 | Médio prazo | UI conectada à API (o dashboard atual é estático) |
 | Longo prazo | Multi-tenant dedicado, OIDC/SAML, exportação de evidência |
 
@@ -75,5 +97,7 @@ A suíte da API é pulada automaticamente quando o extra `api` não está instal
 | `RuleError: detection.condition ausente` | Regra sem condição | Adicionar `condition` |
 | `RuleError: id de regra duplicado` | Mesmo `id` em dois arquivos | Renomear |
 | `RuleError: operador desconhecido` | Modificador fora da allowlist | Ver `docs/REGRAS.md` |
+| `ConnectorError: acao nao permitida` | Ação fora do `ActionRegistry` | Registrar em `default_registry` |
 | `RuntimeError: instale o extra 'api'` | FastAPI ausente | `pip install -e ".[api]"` |
 | API devolve 401 | Chave fora de `ORI_API_KEYS` | Conferir a spec |
+| API devolve 429 | Rate limit atingido | Aumentar `rate_limit_per_minute` ou esperar a janela |

@@ -7,7 +7,7 @@ universal, normalização canônica, detecção por regras YAML, correlação
 temporal, scoring de risco auditável, casos com SLA, trilha de auditoria
 encadeada por hash e SOAR com aprovação humana.
 
-> Estado: **v1.0.0 — núcleo funcional**. Não é produto de produção.
+> Estado: **v1.0.1 — núcleo funcional**. Não é produto de produção.
 
 ## Por que existe
 
@@ -50,13 +50,16 @@ orisiem/
   risk.py          scoring 0-100 (incidente e exposição)
   dedup.py         chave de deduplicação
   indicators.py    CTI com TLP e validade
-  store.py         casos + auditoria SQLite
+  store.py         casos + auditoria SQLite; janelas por tenant
   tenancy.py       RBAC por chave de API
-  soar.py          playbooks, ações e render seguro
+  soar.py          playbooks, ações, retries e render seguro
+  actions.py       ações SOAR padrão com dry-run
+  ratelimit.py     limitador de taxa em memória
   pipeline.py      fluxo completo
   api.py           FastAPI (extra)
   cli.py           linha de comando
 rules/             regras YAML de detecção
+playbooks/         playbooks SOAR YAML
 ```
 
 ## Documentação
