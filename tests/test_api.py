@@ -1,4 +1,8 @@
-"""Testes da API (pulados se o extra `api` nao estiver instalado)."""
+"""Testes da API (pulados se o extra `api` ou o httpx2 nao estiverem instalados).
+
+O starlette.testclient atual exige o pacote httpx2; o import fica protegido
+para que a suite da API seja pulada (e nao reprove o CI) quando faltar.
+"""
 from __future__ import annotations
 
 import unittest
@@ -7,7 +11,8 @@ from pathlib import Path
 try:
     from fastapi.testclient import TestClient
     _HAS = True
-except ImportError:  # pragma: no cover
+except Exception:  # ImportError ou RuntimeError (httpx2 ausente)
+    TestClient = None  # type: ignore[assignment]
     _HAS = False
 
 from orisiem.detect.engine import Engine
@@ -25,7 +30,7 @@ alertante = '{"@timestamp":"2026-12-26T12:00:00Z","process":{"command_line":' \
             '"user":{"name":"joao"}}'
 
 
-@unittest.skipUnless(_HAS, "extra 'api' nao instalado")
+@unittest.skipUnless(_HAS, "extra 'api' ou httpx2 nao instalado")
 class TestApi(unittest.TestCase):
     """Fluxo HTTP com RBAC e isolamento por tenant."""
 

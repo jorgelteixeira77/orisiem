@@ -5,7 +5,7 @@ import hashlib
 import json
 import uuid
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping
 
 SEVERITIES: tuple[str, ...] = ("info", "low", "medium", "high", "critical")
@@ -25,7 +25,11 @@ def severity_rank(name: str) -> int:
 
 
 def parse_timestamp(value: Any) -> datetime:
-    """Converte datetime, epoch (s/ms/us/ns), ISO-8601 ou syslog em datetime UTC."""
+    """Converte datetime, epoch (s/ms/us/ns), ISO-8601 ou syslog em datetime UTC.
+
+    Syslog RFC 3164 sem ano (``Dec 25 21:00:00``) recebe o ano corrente; se a
+    data resultar no futuro, usa o ano anterior (virada de ano).
+    """
     if isinstance(value, datetime):
         return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
     if isinstance(value, bool):
@@ -52,9 +56,14 @@ def parse_timestamp(value: Any) -> datetime:
         for fmt in ("%b %d %H:%M:%S", "%d/%b/%Y:%H:%M:%S %z"):
             try:
                 parsed = datetime.strptime(text, fmt)
-                return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
             except ValueError:
                 continue
+            if fmt == "%b %d %H:%M:%S":
+                now = utcnow()
+                parsed = parsed.replace(year=now.year, tzinfo=timezone.utc)
+                if parsed > now + timedelta(days=1):
+                    parsed = parsed.replace(year=now.year - 1)
+            return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
     return utcnow()
 
 

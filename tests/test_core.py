@@ -13,7 +13,7 @@ from orisiem.detect.rule import load_rules
 from orisiem.errors import ConfigError, ParseError, RuleError
 from orisiem.indicators import Indicator, IndicatorStore
 from orisiem.ingest import parse_record
-from orisiem.models import Alert, Event
+from orisiem.models import Alert, Event, utcnow
 from orisiem.normalize import normalize
 from orisiem.risk import band, exposure_score, incident_score
 from orisiem.store import Store
@@ -37,6 +37,14 @@ class TestParsers(unittest.TestCase):
         self.assertEqual(p.fields["user.name"], "root")
         self.assertEqual(p.fields["source.ip"], "198.51.100.7")
         self.assertEqual(p.fields["host.name"], "ws01")
+
+    def test_syslog_rfc3164_usa_ano_corrente(self):
+        """Syslog sem ano (Dec 25 21:00:00) recebe o ano corrente, nunca 1900."""
+        p = parse_record(
+            "Dec 25 21:00:00 ws01 sshd[1]: Accepted password for ana "
+            "from 198.51.100.7 port 22 ssh2")
+        self.assertEqual(p.fmt, "syslog")
+        self.assertEqual(p.timestamp.year, utcnow().year)
 
     def test_json_achata_e_extrai(self):
         """JSON aninhado e achatado em chaves pontuadas e mantem o timestamp."""
@@ -80,8 +88,9 @@ class TestOperadores(unittest.TestCase):
         self.assertTrue(match_value("Logon", "logon", "eq"))
 
     def test_lista_no_actual_e_or(self):
-        """Lista no valor atual do evento e combinada com OR."""
+        """Lista no valor atual do evento e combinada com OR, inclusive em in."""
         self.assertTrue(match_value(["22", "3389"], 3389, "in"))
+        self.assertFalse(match_value(["22", "3389"], 8080, "in"))
 
     def test_contains_lista(self):
         """Lista no esperado em contains e OR entre itens."""

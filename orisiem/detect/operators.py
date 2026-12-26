@@ -1,4 +1,9 @@
-"""Operadores de comparacao de campo (allowlist explicita)."""
+"""Operadores de comparacao de campo (allowlist explicita).
+
+Cada operador e uma funcao pura sobre (valor_atual, valor_esperado).
+Lista no valor atual combina por OR em qualquer operador; lista no valor
+esperado tambem e OR, exceto em ``in``, onde a lista e o conjunto de opcoes.
+"""
 from __future__ import annotations
 
 import fnmatch
@@ -16,6 +21,7 @@ OPERATORS: frozenset[str] = frozenset({
 
 
 def _text(value: Any) -> str:
+    """Converte valor em texto para comparacao (None vira string vazia)."""
     return "" if value is None else str(value)
 
 
@@ -42,7 +48,8 @@ def _equal(actual: Any, expected: Any) -> bool:
 def match_value(actual: Any, expected: Any, op: str = "eq") -> bool:
     """Compara `actual` com `expected` usando o operador informado.
 
-    Lista em `actual` = OR. Lista em `expected` = OR (exceto em `in`).
+    Lista em `actual` = OR entre os itens (qualquer operador).
+    Lista em `expected` = OR (exceto em `in`, onde e o conjunto de opcoes).
     Operador desconhecido levanta RuleError.
     """
     if op not in OPERATORS:
@@ -51,7 +58,7 @@ def match_value(actual: Any, expected: Any, op: str = "eq") -> bool:
         return (actual is not None) == bool(expected)
     if actual is None:
         return False
-    if isinstance(actual, (list, tuple, set)) and op != "in":
+    if isinstance(actual, (list, tuple, set)):
         return any(match_value(item, expected, op) for item in actual)
 
     if op == "eq":
