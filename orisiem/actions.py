@@ -16,48 +16,10 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
 
 from .errors import ConnectorError
+from .net import NoRedirect, check_public_https, is_internal_ip
 from .soar import ActionRegistry
-
-_INTERNAL_NETS = tuple(
-    ipaddress.ip_network(net)
-    for net in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8",
-                "169.254.0.0/16", "::1/128", "fe80::/10", "fc00::/7")
-)
-
-
-def _is_internal_ip(value: str) -> bool:
-    """True para IP interno, loopback ou link-local."""
-    try:
-        parsed = ipaddress.ip_address(str(value).strip("[]"))
-    except ValueError:
-        return True
-    if parsed.version == 6 and parsed.ipv4_mapped is not None:
-        parsed = parsed.ipv4_mapped
-    return any(parsed in net for net in _INTERNAL_NETS if parsed.version == net.version)
-
-
-def _check_public_https(url: str) -> None:
-    """Recusa URL que nao seja https ou cujo host seja interno."""
-    parts = urlsplit(url)
-    if parts.scheme != "https":
-        raise ConnectorError("webhook exige URL https://")
-    host = parts.hostname
-    if not host:
-        raise ConnectorError("webhook sem host valido")
-    if host == "localhost" or host.endswith((".local", ".internal", ".localhost")):
-        raise ConnectorError(f"webhook recusa host interno: {host}")
-    if _is_internal_ip(host):
-        raise ConnectorError(f"webhook recusa destino interno: {host}")
-
-
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    """Recusa redirecionamentos: um 302 pode levar o POST a destino interno."""
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise ConnectorError(f"webhook nao segue redirecionamento ({code})")
 
 
 def _append_jsonl(base_dir: Path, name: str, record: dict[str, Any]) -> Path:
@@ -87,14 +49,14 @@ def _webhook(params: dict[str, Any], dry_run: bool) -> dict[str, Any]:
     payload = {"text": params.get("text", ""), "alert": params.get("alert")}
     if dry_run:
         return {"status": "dry_run", "would_post_to": url or "(sem url)", "payload": payload}
-    _check_public_https(url)
+    check_public_https(url)
     headers = {"Content-Type": "application/json"}
     env_name = params.get("token_env")
     if env_name and os.environ.get(str(env_name)):
         headers["Authorization"] = f"Bearer {os.environ[str(env_name)]}"
     request = urllib.request.Request(
         url, data=json.dumps(payload).encode(), headers=headers, method="POST")
-    opener = urllib.request.build_opener(_NoRedirect)
+    opener = urllib.request.build_opener(NoRedirect)
     try:
         with opener.open(request, timeout=10.0) as resp:  # noqa: S310
             return {"status": "sent", "http_status": resp.status}
@@ -111,7 +73,7 @@ def _block_ip(params: dict[str, Any], dry_run: bool, path: Path) -> dict[str, An
         parsed = ipaddress.ip_address(ip)
     except ValueError as exc:
         raise ConnectorError(f"IP invalido para bloqueio: {ip!r}") from exc
-    if _is_internal_ip(ip) or parsed.is_multicast or parsed.is_unspecified:
+    if is_internal_ip(ip) or parsed.is_multicast or parsed.is_unspecified:
         raise ConnectorError(f"recusado bloquear IP interno/loopback: {ip}")
     try:
         minutes = int(params.get("minutes", 60))
@@ -138,7 +100,7 @@ def _enrich_ip(params: dict[str, Any]) -> dict[str, Any]:
         raise ConnectorError(f"IP invalido p/ enriquecimento: {ip!r}") from exc
     if parsed.is_loopback:
         scope = "loopback"
-    elif _is_internal_ip(ip):
+    elif is_internal_ip(ip):
         scope = "privado"
     elif not parsed.is_global:
         scope = "reservado/documentacao"
