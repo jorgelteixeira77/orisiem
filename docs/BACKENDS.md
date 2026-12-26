@@ -31,6 +31,7 @@ backend = OpenSearchBackend(
     "https://os.exemplo.invalid",   # HTTPS público por padrão
     index_prefix="ori-events",
     allow_private=False,            # True só para cluster local
+    resolve_dns=True,               # resolve o host e recusa IP interno
 )
 store = BackedStore(path="ori.sqlite", backend=backend)
 ```
@@ -44,10 +45,13 @@ O índice do tenant é sanitizado (só minúsculas, dígitos, `-` e `_`).
 
 ## Segurança
 
-- Por padrão a URL precisa ser **HTTPS pública** — mesma validação anti-SSRF
+- Por padrão a URL precisa ser **HTTPS pública**: mesma validação anti-SSRF
   do restante do núcleo (`check_public_https`).
+- O host pode ser **IP literal** (recusado se interno/loopback) ou **nome**
+  (resolvido por DNS; recusado se algum endereço resolvido for interno).
 - `allow_private=True` aceita `http://` e host interno, para cluster local.
   Use só quando a URL for configuração confiável do operador.
+- `resolve_dns=False` pula a resolução DNS (testes offline).
 - Redirecionamento não é seguido (`NoRedirect`).
 - Falha de transporte ou resposta inválida viram `ConnectorError`.
 
@@ -57,7 +61,8 @@ O índice do tenant é sanitizado (só minúsculas, dígitos, `-` e `_`).
 python -m unittest tests.test_backends -v
 ```
 
-Os testes injetam um transporte falso: nenhuma conexão de rede é aberta.
+Os testes injetam um transporte falso e usam `resolve_dns=False`:
+nenhuma conexão de rede é aberta.
 
 ## Próximos backends
 

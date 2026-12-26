@@ -2,6 +2,24 @@
 
 Todas as mudanças relevantes do ORI SIEM são documentadas aqui.
 
+## [1.0.4] - 2026-12-26
+
+Correção de segurança/robustez em `check_public_https`.
+
+### Corrigido
+
+- `orisiem/net.py`: `check_public_https` recusava **qualquer hostname**
+  (porque `is_internal_ip` devolve `True` para o que não é IP literal).
+  Agora distingue IP literal de nome: IP é checado direto; nome é
+  resolvido por DNS e recusado se algum endereço for interno.
+- Novo parâmetro `resolve` (padrão `True`) em `check_public_https` e
+  `resolve_dns` em `OpenSearchBackend` para testes offline.
+- `is_ip_literal` novo em `orisiem/net.py`.
+- `tests/test_backends.py`: usa `resolve_dns=False`; novos casos para
+  localhost e IP interno recusados por padrão.
+- `tests/test_feeds.py`: casos de hostname público aceito e localhost
+  recusado em `check_public_https`.
+
 ## [1.0.3] - 2026-12-26
 
 Backend de eventos para retenção externa.
@@ -11,7 +29,7 @@ Backend de eventos para retenção externa.
 - `orisiem/backends.py`: protocolo `EventBackend`, `OpenSearchBackend` (REST via
   urllib, sem dependência externa; HTTPS público por padrão, `allow_private`
   para cluster local, sem redirect) e `BackedStore` (delega só os eventos).
-- `tests/test_backends.py`: 9 testes offline com transporte injetado.
+- `tests/test_backends.py`: testes offline com transporte injetado.
 - `docs/BACKENDS.md`.
 
 ### Corrigido
@@ -32,7 +50,7 @@ Conectores de feed e priorização de vulnerabilidades.
   com `exposure_score` (KEV vale 100; senão 100×EPSS; senão 0).
 - `orisiem/net.py`: validação de destino público (`check_public_https`,
   `is_internal_ip`) e `fetch_text` (HTTPS público, sem redirect, backoff).
-- `tests/test_feeds.py`: 20 testes offline de parsers, rede e priorização.
+- `tests/test_feeds.py`: testes offline de parsers, rede e priorização.
 - `docs/FEEDS.md`.
 
 ### Alterado

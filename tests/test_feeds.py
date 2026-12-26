@@ -193,6 +193,15 @@ class TestRede(unittest.TestCase):
         with self.assertRaises(ConnectorError):
             check_public_https("https://127.0.0.1/feed")
 
+    def test_check_recusa_localhost(self):
+        """Host 'localhost' e recusado mesmo sem resolver DNS."""
+        with self.assertRaises(ConnectorError):
+            check_public_https("https://localhost/feed", resolve=False)
+
+    def test_check_aceita_hostname_publico_sem_resolver(self):
+        """Hostname publico e aceito quando a resolucao DNS nao e exigida."""
+        check_public_https("https://exemplo.invalid/feed", resolve=False)
+
     def test_fetch_recusa_http_antes_da_rede(self):
         """fetch_text valida o esquema antes de qualquer conexao."""
         with self.assertRaises(ConnectorError):
