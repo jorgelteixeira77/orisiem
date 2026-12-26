@@ -5,9 +5,10 @@
 Núcleo SIEM + SOAR open source em Python 3.11+, seguro por padrão: ingestão
 universal, normalização canônica, detecção por regras YAML, correlação
 temporal, scoring de risco auditável, casos com SLA, trilha de auditoria
-encadeada por hash, SOAR com aprovação humana e priorização de vulnerabilidades.
+encadeada por hash, SOAR com aprovação humana, priorização de vulnerabilidades
+e backend de eventos externo.
 
-> Estado: **v1.0.2 — núcleo funcional**. Não é produto de produção.
+> Estado: **v1.0.3 — núcleo funcional**. Não é produto de produção.
 
 ## Por que existe
 
@@ -53,6 +54,7 @@ orisiem/
   feeds.py         parsers KEV, EPSS, NVD, OSV, MISP, STIX
   vulns.py         VulnStore e priorização de CVEs
   net.py           validação de destino público e download HTTPS
+  backends.py      EventBackend, OpenSearchBackend, BackedStore
   store.py         casos + auditoria SQLite; janelas por tenant
   tenancy.py       RBAC por chave de API
   soar.py          playbooks, ações, retries e render seguro
@@ -73,6 +75,7 @@ playbooks/         playbooks SOAR YAML
 - [Regras de detecção](docs/REGRAS.md)
 - [SOAR](docs/SOAR.md)
 - [Feeds e vulnerabilidades](docs/FEEDS.md)
+- [Backends de eventos](docs/BACKENDS.md)
 - [API](docs/API.md)
 - [Segurança](docs/SEGURANCA.md)
 - [Operação](docs/OPERACAO.md)

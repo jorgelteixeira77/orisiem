@@ -2,6 +2,24 @@
 
 Todas as mudanças relevantes do ORI SIEM são documentadas aqui.
 
+## [1.0.3] - 2026-12-26
+
+Backend de eventos para retenção externa.
+
+### Adicionado
+
+- `orisiem/backends.py`: protocolo `EventBackend`, `OpenSearchBackend` (REST via
+  urllib, sem dependência externa; HTTPS público por padrão, `allow_private`
+  para cluster local, sem redirect) e `BackedStore` (delega só os eventos).
+- `tests/test_backends.py`: 9 testes offline com transporte injetado.
+- `docs/BACKENDS.md`.
+
+### Corrigido
+
+- `tests/test_feeds.py`: `test_nvd_invalido` usava `"[]"`, que o parser trata
+  como JSON válido; passou a usar JSON malformado. Novos casos: lista vazia e
+  CVE sem CVSS.
+
 ## [1.0.2] - 2026-12-26
 
 Conectores de feed e priorização de vulnerabilidades.

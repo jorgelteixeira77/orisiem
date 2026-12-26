@@ -1,6 +1,6 @@
 # ORI SIEM — Índice da documentação
 
-Versão 1.0.2 · núcleo `orisiem` · Python 3.11+
+Versão 1.0.3 · núcleo `orisiem` · Python 3.11+
 
 | Documento | O que responde |
 |---|---|
@@ -9,6 +9,7 @@ Versão 1.0.2 · núcleo `orisiem` · Python 3.11+
 | [Regras de detecção](REGRAS.md) | Sintaxe YAML, operadores, condição, correlação e como escrever/testar regra |
 | [SOAR](SOAR.md) | Playbooks, ações permitidas, aprovação humana e render de template |
 | [Feeds e vulnerabilidades](FEEDS.md) | Parsers KEV/EPSS/NVD/OSV/MISP/STIX e priorização por exposição |
+| [Backends de eventos](BACKENDS.md) | Protocolo `EventBackend` e backend OpenSearch |
 | [API](API.md) | Endpoints, autenticação, RBAC, exemplos e códigos de erro |
 | [Segurança](SEGURANCA.md) | Modelo de ameaça, controles, auditoria, segredos e isolamento |
 | [Operação](OPERACAO.md) | Instalação, execução, testes, backup, métricas e roadmap |
@@ -33,6 +34,7 @@ Versão 1.0.2 · núcleo `orisiem` · Python 3.11+
 | `orisiem/feeds.py` | Parsers KEV, EPSS, NVD, OSV, MISP, STIX | indicators, errors |
 | `orisiem/vulns.py` | `VulnStore` e priorização de CVEs | feeds, risk |
 | `orisiem/net.py` | Validação de destino público e download HTTPS | errors |
+| `orisiem/backends.py` | `EventBackend`, `OpenSearchBackend`, `BackedStore` | store, net, errors |
 | `orisiem/store.py` | Casos + auditoria em SQLite; janelas por tenant | models |
 | `orisiem/tenancy.py` | RBAC e chaves de API | errors |
 | `orisiem/soar.py` | Playbooks, ações, retries e render seguro | models, errors |
