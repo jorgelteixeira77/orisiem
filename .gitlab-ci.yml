@@ -11,6 +11,8 @@ default:
 .python-test:
   stage: test
   script:
+    - python -m pip install --upgrade pip
+    - python -m pip install -r requirements.txt
     - python -m compileall -q src backend tests scripts
     - python -m unittest discover -s tests -v
 

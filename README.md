@@ -13,13 +13,13 @@
   <img alt="Status: MVP" src="https://img.shields.io/badge/status-MVP-blue">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Licença Apache-2.0" src="https://img.shields.io/badge/licen%C3%A7a-Apache--2.0-green">
-  <img alt="Testes" src="https://img.shields.io/badge/testes-250%20passando-brightgreen">
+  <img alt="Testes" src="https://img.shields.io/badge/testes-286%20passando-brightgreen">
   <img alt="Dados sintéticos" src="https://img.shields.io/badge/dados-sint%C3%A9ticos-lightgrey">
 </p>
 
 > **Orí**, em iorubá, remete a cabeça, consciência e intuição. No ORI SIEM, é o cérebro operacional que enxerga eventos, correlaciona risco, decide com o analista e registra evidência.
 
-> ⚠️ **Estado atual:** MVP local em desenvolvimento. Ainda não é produto de produção, não possui repositório público oficial e a marca deve passar por verificação formal antes do uso comercial. Não use dados reais de clientes em laboratório sem avaliação de privacidade, segurança e base legal.
+> ⚠️ **Estado atual:** MVP local em desenvolvimento. Ainda não é produto de produção, repositório público em https://github.com/orisiem/orisiem e a marca deve passar por verificação formal antes do uso comercial. Não use dados reais de clientes em laboratório sem avaliação de privacidade, segurança e base legal.
 
 ## Por que ORI SIEM?
 
@@ -91,6 +91,13 @@ Detalhes: [CTI](docs/cti.md) e [Feeds CTI e vulnerabilidades](docs/feeds-cti-vul
 
 Detalhes: [Multi-tenant e IAM](docs/multi-tenant-iam.md).
 
+### Agentes n8n
+
+26 workflows importáveis cobrindo ingestão, CTI, vulnerabilidades, alertas,
+SOAR com aprovação humana, tickets, notificações, dashboards, backup,
+healthcheck, qualidade, GitHub/GitLab CI, cloud, relatórios, EDR/NDR/CSPM/OT
+e compliance — sem credenciais embutidas. Detalhes: [n8n](docs/n8n.md).
+
 ### Dashboards operacionais
 
 Centro de comando SOC/NOC local, sem CDN e com dados sintéticos:
@@ -144,16 +151,29 @@ Requisitos do MVP:
 - Python 3.11 ou superior;
 - Git;
 - navegador moderno para o dashboard;
-- nenhuma dependência externa obrigatória para o núcleo atual.
+- PyYAML 6.x (única dependência externa do núcleo; declarada em `pyproject.toml` e `requirements.txt`).
 
 ```bash
-git clone <URL-DO-REPOSITORIO-OFICIAL>
-cd ori-siem
+git clone https://github.com/orisiem/orisiem.git
+cd orisiem
 python3 --version
+python3 -m pip install -r requirements.txt
 python3 -m unittest discover -s tests -v
 ```
 
-> A URL pública será incluída após criação e aprovação do repositório oficial.
+
+### Ubuntu Server (instalação automática)
+
+```bash
+./install.sh install --dry-run --mode lab --yes
+sudo ./install.sh install --mode lab --yes
+sudo ./install.sh healthcheck
+```
+
+O instalador é idempotente e configura usuário de serviço, permissões,
+`systemd`, healthcheck, backup, upgrade e desinstalação, com opções nativa,
+Docker, Podman e UFW restrito por origem. Detalhes:
+[Instalação no Ubuntu Server](docs/instalacao-ubuntu-server.md).
 
 ## Uso
 
@@ -208,12 +228,12 @@ node --check frontend/dashboard/app.js
 
 Estado verificado em 25/12/2026:
 
-- **250 testes executados**;
+- **286 testes executados**;
 - suíte aprovada;
 - **22 expected failures** documentadas para comportamentos ainda em evolução;
 - sintaxe JavaScript do dashboard aprovada.
 
-O CI em `.github/workflows/ci.yml` executa testes Python e verificação do dashboard em pushes e pull requests.
+O CI em `.github/workflows/ci.yml` (GitHub) e `.gitlab-ci.yml` (GitLab) instala `requirements.txt`, executa testes Python 3.11/3.12/3.13 e verifica o dashboard em pushes e pull requests.
 
 ## Estrutura do repositório
 

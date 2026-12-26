@@ -9,10 +9,13 @@ Conceitos públicos de SIEM/SOAR, ECS, OCSF, MITRE e Sigma-like podem orientar
 interoperabilidade, mas código, regras, textos e ativos proprietários não são
 copiados. Isso protege licença e permite auditoria da origem.
 
-## ADR-002 — Python e biblioteca padrão no MVP
+## ADR-002 — Python com uma única dependência externa (PyYAML)
 
-O núcleo roda sem dependência externa obrigatória para facilitar laboratório,
-revisão e portabilidade. Escala futura pode separar coletores, fila, busca e
+O núcleo usa a biblioteca padrão do Python mais **PyYAML 6.x** (parsing seguro
+de regras e playbooks YAML), declarada em `pyproject.toml` e
+`requirements.txt` e instalada pelo CI e pelo instalador Ubuntu
+(`python3-yaml`). Sem ela, `import siem_soar` falha em ambiente limpo —
+foi a causa da primeira falha de CI no GitHub. Escala futura pode separar coletores, fila, busca e
 workflow sem mudar os contratos canônicos.
 
 ## ADR-003 — Normalização ECS-like com projeção OCSF-like

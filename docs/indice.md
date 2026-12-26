@@ -17,9 +17,11 @@
 - [Guia do desenvolvedor e contribuidor](guia-desenvolvedor.md) — `guia-desenvolvedor.md`
 - [Guia rápido](guia-rapido.md) — `guia-rapido.md`
 - [Ingestão universal e normalização automática](ingestao-normalizacao.md) — `ingestao-normalizacao.md`
+- [Instalação automática no Ubuntu Server](instalacao-ubuntu-server.md) — `instalacao-ubuntu-server.md`
 - [Módulos do ORI SIEM](modulos.md) — `modulos.md`
 - [ORI SIEM multi-tenant e IAM avançado](multi-tenant-iam.md) — `multi-tenant-iam.md`
 - [MVP executável SIEM+SOAR OSS — desenho e testes (Agente Programação 3/3)](mvp-executavel-e-testes.md) — `mvp-executavel-e-testes.md`
+- [Publicação GitHub e GitLab — ORI SIEM](publicacao-github-gitlab.md) — `publicacao-github-gitlab.md`
 - [Regras e playbooks](regras-playbooks.md) — `regras-playbooks.md`
 - [Relatório — Agente Programação 2/3: motor de regras, correlação, SOAR e conectores](relatorio-programacao-2.md) — `relatorio-programacao-2.md`
 - [Roadmap ORI SIEM](roadmap.md) — `roadmap.md`
@@ -32,7 +34,7 @@
 - [Contribuindo com o ORI SIEM](../CONTRIBUTING.md) — `CONTRIBUTING.md`
 - [Política de Segurança](../SECURITY.md) — `SECURITY.md`
 - [Changelog](../CHANGELOG.md) — `CHANGELOG.md`
-- [ORI SIEM — Centro de Comando SOC/NOC (dashboard local)](../frontend/dashboard/README.md) — `frontend/dashboard/README.md`
+- [ORI SIEM — Centro de Comando SOC/NOC multi-tenant (dashboard local)](../frontend/dashboard/README.md) — `frontend/dashboard/README.md`
 - [ORI SIEM API/CLI (`ori_api_cli`)](../src/ori_api_cli/README.md) — `src/ori_api_cli/README.md`
 - [ori_cti_connectors — conectores CTI (mock, sem chave)](../src/ori_cti_connectors/README.md) — `src/ori_cti_connectors/README.md`
 - [ori_vuln_feeds — vulnerabilidades (mock/fixture, sem rede)](../src/ori_vuln_feeds/README.md) — `src/ori_vuln_feeds/README.md`

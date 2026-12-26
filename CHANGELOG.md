@@ -6,6 +6,10 @@ O formato segue, de forma simplificada, [Keep a Changelog](https://keepachangelo
 
 ## [Não lançado]
 
+### Corrigido
+
+- CI Python (GitHub Actions e GitLab CI) falhava em ambiente limpo com `ModuleNotFoundError: yaml`: PyYAML agora declarada em `pyproject.toml`/`requirements.txt`, instalada nos dois CIs e pelo `install.sh` (`python3-yaml` + venv com system-site-packages). README atualizado (286 testes, URL oficial, instalação com dependências).
+
 ### Adicionado
 
 - Estrutura profissional de repositório GitHub.

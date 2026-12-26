@@ -266,11 +266,17 @@ EOF
 }
 
 prepare_native() {
-  apt_install python3 python3-venv rsync curl ca-certificates
+  apt_install python3 python3-venv python3-yaml rsync curl ca-certificates
   if [[ ! -x "$VENV_DIR/bin/python" ]]; then
-    run python3 -m venv "$VENV_DIR"
+    run python3 -m venv --system-site-packages "$VENV_DIR"
   else
     log "Ambiente virtual já existe: $VENV_DIR"
+  fi
+  # PyYAML é a única dependência externa do núcleo (regras/playbooks YAML).
+  # Venvs criados antes desta correção podem não enxergá-la: instala do
+  # requirements.txt do repositório nesse caso.
+  if (( ! DRY_RUN )) && ! "$VENV_DIR/bin/python" -c 'import yaml' >/dev/null 2>&1; then
+    run "$VENV_DIR/bin/python" -m pip install -r "$SOURCE_DIR/requirements.txt"
   fi
   if (( ! DRY_RUN )); then
     chown -R root:"$SERVICE_GROUP" "$VENV_DIR"

@@ -1,0 +1,20 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:?defina no .env}
+      - ORI_API_URL=${ORI_API_URL:-http://host.docker.internal:8080}
+      - ORI_API_TOKEN=${ORI_API_TOKEN:?defina no .env}
+      - ORI_NOTIFY_URL=${ORI_NOTIFY_URL:-}
+      - WEBHOOK_URL=${WEBHOOK_URL:-http://127.0.0.1:5678/}
+      - GENERIC_TIMEZONE=America/Sao_Paulo
+      - N8N_DIAGNOSTICS_ENABLED=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+volumes:
+  n8n_data:

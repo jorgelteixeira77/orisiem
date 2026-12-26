@@ -1508,6 +1508,7 @@ function handleAction(btn) {
   }
   else if (action === "break-glass") {
     if (state.breakGlassByTenant[state.tenantId]) {
+      if (!can("breakGlass") && !can("audit")) { denyAction("Revisar break-glass", currentRole().label + " não acessa a trilha de emergência."); return; }
       openDrawer({
         kicker: "Break-glass · " + currentTenant().code, title: "Acesso emergencial ativo (simulado)",
         badges: ['<span class="pill warn">TTL 30 min</span>', '<span class="pill">' + esc(currentTenant().short) + "</span>"],

@@ -8,6 +8,7 @@ version = "0.4.0"
 description = "SIEM + SOAR open source original, em português, para PMEs, MSSPs e SOCs"
 readme = "README.md"
 requires-python = ">=3.11"
+dependencies = ["PyYAML>=6.0,<7"]
 license = { text = "Apache-2.0" }
 authors = [
   { name = "Jorge Teixeira e contribuidores" }

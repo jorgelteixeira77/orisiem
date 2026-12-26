@@ -1,0 +1,81 @@
+---
+# ORI SIEM lab — configuração idempotente Ubuntu Server
+# Uso: ansible-playbook -i inventory.ini playbook.yml --check --diff
+- name: ORI SIEM lab
+  hosts: ori_siem_lab
+  become: true
+  vars:
+    ori_repo_url: ""          # preencher com URL do repositório aprovado
+    ori_repo_version: main
+    ori_runtime: native       # native | docker | podman
+    ori_bind: 127.0.0.1       # dashboard privado; nunca 0.0.0.0 no lab
+    ori_port: 8080
+  tasks:
+    - name: Pacotes base
+      ansible.builtin.apt:
+        name: [ufw, fail2ban, unattended-upgrades, git, curl, python3, python3-venv]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: SSH somente por chave
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/99-ori-siem.conf
+        mode: "0600"
+        content: |
+          PasswordAuthentication no
+          PermitRootLogin prohibit-password
+          KbdInteractiveAuthentication no
+          X11Forwarding no
+          MaxAuthTries 3
+      notify: Reiniciar SSH
+
+    - name: UFW negar entrada por padrão
+      community.general.ufw:
+        direction: incoming
+        policy: deny
+    - name: UFW permitir saída
+      community.general.ufw:
+        direction: outgoing
+        policy: allow
+    - name: UFW SSH somente operador
+      community.general.ufw:
+        rule: allow
+        port: "22"
+        proto: tcp
+        from_ip: "{{ ssh_source_cidr }}"
+        comment: ssh operador
+    - name: UFW ativar
+      community.general.ufw:
+        state: enabled
+
+    - name: Clonar/atualizar ORI SIEM
+      ansible.builtin.git:
+        repo: "{{ ori_repo_url }}"
+        dest: /opt/ori-siem-src
+        version: "{{ ori_repo_version }}"
+        update: true
+      when: ori_repo_url | length > 0
+
+    - name: Instalar ORI SIEM (idempotente)
+      ansible.builtin.command:
+        cmd: >-
+          ./install.sh install --mode lab --runtime {{ ori_runtime }}
+          --bind {{ ori_bind }} --port {{ ori_port }} --yes
+        chdir: /opt/ori-siem-src
+      register: ori_install
+      changed_when: "'instalado' in ori_install.stdout or 'atualizado' in ori_install.stdout"
+      when: ori_repo_url | length > 0
+
+    - name: Healthcheck
+      ansible.builtin.command:
+        cmd: ./install.sh healthcheck
+        chdir: /opt/ori-siem-src
+      changed_when: false
+      when: ori_repo_url | length > 0
+
+  handlers:
+    - name: Reiniciar SSH
+      ansible.builtin.service:
+        name: ssh
+        state: restarted

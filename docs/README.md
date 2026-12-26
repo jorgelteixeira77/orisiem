@@ -9,11 +9,13 @@
 
 ## Operação
 
+- [Instalação no Ubuntu Server](instalacao-ubuntu-server.md) — instalador automático/idempotente, systemd, Docker/Podman/UFW, backup, upgrade e healthcheck.
 - [Dashboards](dashboards.md) — centro de comando SOC/NOC e telas especializadas.
 - [Ingestão e normalização](ingestao-normalizacao.md) — todos os formatos de log e normalização automática.
 - [CTI](cti.md) — IOCs offline, confiança, expiração e match.
 - [Feeds CTI e vulnerabilidades](feeds-cti-vulnerabilidades.md) — fontes prioritárias, licenças e governança.
 - [Multi-tenant e IAM](multi-tenant-iam.md) — isolamento por cliente, RBAC+ABAC, MFA/OIDC/SAML, break-glass e auditoria.
+- [Agentes n8n](n8n.md) — 26 workflows importáveis: ingestão, CTI, SOAR com aprovação, CI, cloud, relatórios e compliance.
 
 ## Código e desenvolvimento
 

@@ -762,6 +762,23 @@ Ingestão universal/normalização automática — fixtures sintéticas.
 | `TestSchemaETimestamps.test_timestamps_varios_formatos(self)` | método | — |
 | `TestSchemaETimestamps.test_detect_e_connector(self)` | método | — |
 
+### `tests/test_installer.py`
+
+Testes seguros do instalador Ubuntu Server: sintaxe e dry-run, sem instalar.
+
+| Símbolo | Tipo | Descrição |
+|---|---|---|
+| `run_installer(*args) -> subprocess.CompletedProcess[str]` | função | Executa o instalador capturando saída; os testes usam apenas dry-run/help. |
+| `InstallerTest` | classe | Valida o contrato operacional sem tocar em systemd, APT ou diretórios do host. |
+| `InstallerTest.test_bash_syntax_and_executable(self) -> None` | método | O script deve ser executável e passar em `bash -n`. |
+| `InstallerTest.test_help_documents_all_operations(self) -> None` | método | A ajuda deve expor instalação, backup, upgrade, uninstall e healthcheck. |
+| `InstallerTest.test_native_lab_dry_run_is_local_and_idempotent_plan(self) -> None` | método | Lab nativo deve planejar usuário, systemd, venv e bind local. |
+| `InstallerTest.test_docker_production_dry_run_with_restricted_ufw(self) -> None` | método | Docker/UFW devem aparecer no plano sem abrir a porta para qualquer origem. |
+| `InstallerTest.test_podman_dry_run(self) -> None` | método | Podman deve instalar runtime e Compose compatível no plano. |
+| `InstallerTest.test_backup_uninstall_healthcheck_dry_runs(self) -> None` | método | Operações de manutenção devem ser simuláveis sem root nem efeitos. |
+| `InstallerTest.test_production_public_bind_requires_tls_acknowledgement(self) -> None` | método | Produção fora de localhost sem proxy/TLS deve falhar fechado. |
+| `InstallerTest.test_ufw_requires_source_cidr(self) -> None` | método | UFW sem origem restrita deve ser recusado. |
+
 ### `tests/test_motor_agente2.py`
 
 Testes do Agente Programação 2/3: regras, correlação, SOAR, conectores.
