@@ -111,7 +111,18 @@ class TestNvd(unittest.TestCase):
     def test_nvd_invalido(self):
         """JSON malformado levanta ParseError."""
         with self.assertRaises(ParseError):
-            parse_nvd("[]")
+            parse_nvd("{")
+
+    def test_nvd_lista_vazia(self):
+        """Sem vulnerabilidades devolve lista vazia, sem erro."""
+        self.assertEqual(parse_nvd('{"vulnerabilities": []}'), [])
+
+    def test_nvd_sem_cvss(self):
+        """CVE sem metrica de CVSS mantem cvss None e severidade vazia."""
+        entries = parse_nvd('{"vulnerabilities":[{"cve":{"id":"CVE-2026-0009"}}]}')
+        self.assertEqual(len(entries), 1)
+        self.assertIsNone(entries[0].cvss)
+        self.assertEqual(entries[0].severity, "")
 
 
 class TestOsv(unittest.TestCase):
