@@ -15,7 +15,7 @@ from orisiem.detect.rule import Rule, match_selection
 from orisiem.errors import ConnectorError, RuleError
 from orisiem.indicators import Indicator, IndicatorStore
 from orisiem.ingest import parse_record
-from orisiem.models import Alert, Event, parse_timestamp, severity_rank
+from orisiem.models import Event, parse_timestamp, severity_rank
 from orisiem.net import NoRedirect, check_public_https, fetch_text, is_ip_literal
 from orisiem.store import Store
 
