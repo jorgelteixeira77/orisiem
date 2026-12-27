@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "orisiem"
-version = "1.0.11"
+version = "1.0.12"
 description = "ORI SIEM - nucleo SIEM/SOAR open source, em portugues, seguro por padrao"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -74,8 +74,6 @@ exclude_dirs = ["tests"]
 # tabela passa por _SAFE_IDENT (validado no __init__), o LIMIT e convertido
 # para int e o tenant vai como parametro ({tenant:String} + param_tenant),
 # nunca interpolado. Nenhum valor externo entra na query.
-# O nosec inline nao funciona aqui porque o bandit so aplica o comentario na
-# linha exata do achado e interpreta o texto livre como lista de IDs.
 skips = ["B608"]
 
 [tool.coverage.run]

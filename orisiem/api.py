@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .errors import ConnectorError
+from .executions import PersistentRunner
 from .pipeline import Pipeline
 from .ratelimit import FixedWindowLimiter
 from .store import Store
@@ -35,16 +37,26 @@ if _HAS_FASTAPI:  # pragma: no cover - exercitado em tests/test_api.py
         assignee: str | None = None
         note: str | None = None
 
+    class ApproveBody(BaseModel):
+        """Corpo do POST /v1/executions/{id}/approve."""
+        step_id: str = Field(min_length=1, max_length=120)
+
     def create_app(pipeline: Pipeline, store: Store,
                    principals: dict[str, Principal],
-                   rate_limit_per_minute: int = 0) -> "FastAPI":
+                   rate_limit_per_minute: int = 0,
+                   execution_store: Any = None,
+                   playbooks: list[Any] | None = None,
+                   registry: Any = None) -> "FastAPI":
         """Monta a aplicacao com as rotas do nucleo.
 
         `rate_limit_per_minute` > 0 ativa limite por chave (janela fixa de 60 s)
-        e responde 429 quando excedido.
+        e responde 429 quando excedido. Quando `execution_store` e informado,
+        as rotas de execucao de playbook (listar, detalhar, aprovar) sao
+        montadas; `playbooks` e `registry` sao necessarios para aprovar.
         """
-        app = FastAPI(title="ORI SIEM", version="1.0.1")
+        app = FastAPI(title="ORI SIEM", version="1.0.12")
         limiter = FixedWindowLimiter(rate_limit_per_minute) if rate_limit_per_minute > 0 else None
+        by_id = {pb.id: pb for pb in (playbooks or [])}
 
         def current(x_api_key: str = Header(..., alias="X-API-Key")) -> Principal:
             principal = lookup(principals, x_api_key)
@@ -111,6 +123,48 @@ if _HAS_FASTAPI:  # pragma: no cover - exercitado em tests/test_api.py
                 raise HTTPException(status_code=404, detail="caso nao encontrado")
             store.audit(p.tenant_id, p.subject, "case.update", case_id)
             return case
+
+        if execution_store is not None:
+
+            @app.get("/v1/executions")
+            def list_executions(limit: int = Query(100, ge=1, le=1000),
+                                p: Principal = Depends(current)) -> dict[str, Any]:
+                require(p, "read")
+                return {"items": execution_store.list(p.tenant_id, limit)}
+
+            @app.get("/v1/executions/{execution_id}")
+            def get_execution(execution_id: str,
+                              p: Principal = Depends(current)) -> dict[str, Any]:
+                require(p, "read")
+                execution = execution_store.get(p.tenant_id, execution_id)
+                if not execution:
+                    raise HTTPException(status_code=404,
+                                        detail="execucao nao encontrada")
+                return execution
+
+            @app.post("/v1/executions/{execution_id}/approve")
+            def approve_execution(execution_id: str, body: ApproveBody,
+                                  p: Principal = Depends(current)) -> dict[str, Any]:
+                require(p, "case:write")
+                execution = execution_store.get(p.tenant_id, execution_id)
+                if not execution:
+                    raise HTTPException(status_code=404,
+                                        detail="execucao nao encontrada")
+                playbook = by_id.get(execution["playbook_id"])
+                if playbook is None:
+                    raise HTTPException(status_code=409,
+                                        detail="playbook nao carregado na API")
+                if registry is None:
+                    raise HTTPException(status_code=409,
+                                        detail="registro de acoes nao configurado")
+                runner = PersistentRunner(registry, execution_store,
+                                          tenant_id=p.tenant_id)
+                try:
+                    result = runner.approve(playbook, execution_id, body.step_id)
+                except ConnectorError as exc:
+                    raise HTTPException(status_code=400, detail=str(exc)) from exc
+                store.audit(p.tenant_id, p.subject, "execution.approve", execution_id)
+                return result
 
         return app
 
