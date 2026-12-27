@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "orisiem"
-version = "1.0.6"
+version = "1.0.7"
 description = "ORI SIEM - nucleo SIEM/SOAR open source, em portugues, seguro por padrao"
 readme = "README.md"
 requires-python = ">=3.11"
