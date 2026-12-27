@@ -148,14 +148,14 @@ class ClickHouseBackend:
     FORMAT JSONEachRow``. O tenant vai como parametro de consulta (nao
     interpolado no SQL) e o nome da tabela e validado como identificador.
     Credenciais opcionais sao lidas de variaveis de ambiente nomeadas em
-    ``user_env`` e ``password_env`` — nunca em codigo.
+    ``user_env`` e ``key_env`` — nunca em codigo.
     """
 
     def __init__(self, url: str, table: str = "ori_events",
                  timeout: float = 10.0, allow_private: bool = False,
                  transport: Transport | None = None, resolve_dns: bool = True,
                  user_env: str = "ORI_CH_USER",
-                 password_env: str = "ORI_CH_PASSWORD") -> None:
+                 key_env: str = "ORI_CH_PASSWORD") -> None:
         """Valida URL/tabela e configura o transporte e as credenciais."""
         _validate_url(str(url), allow_private, resolve_dns)
         if not _SAFE_IDENT.match(str(table)):
@@ -165,7 +165,7 @@ class ClickHouseBackend:
         self.timeout = float(timeout)
         self._transport: Transport = transport or _default_transport
         self._user = os.environ.get(user_env, "")
-        self._key = os.environ.get(password_env, "")
+        self._key = os.environ.get(key_env, "")
 
     def _headers(self) -> dict[str, str]:
         """Cabecalhos da requisicao, com autenticacao quando configurada."""

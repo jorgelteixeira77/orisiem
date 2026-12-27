@@ -59,7 +59,8 @@ backend = ClickHouseBackend(
     table="ori_events",             # identificador validado
     allow_private=False,
     resolve_dns=True,
-    # credenciais lidas de ORI_CH_USER / ORI_CH_PASSWORD
+    user_env="ORI_CH_USER",         # nome da variável de ambiente
+    key_env="ORI_CH_PASSWORD",      # nome da variável de ambiente
 )
 store = BackedStore(path="ori.sqlite", backend=backend)
 ```
@@ -71,9 +72,11 @@ store = BackedStore(path="ori.sqlite", backend=backend)
 
 - O **tenant vai como parâmetro** (`param_tenant`), não interpolado no SQL.
 - O **nome da tabela** é validado como identificador (`^[A-Za-z_][A-Za-z0-9_]*$`).
+- O `LIMIT` é convertido para `int`.
 - Credenciais opcionais: `X-ClickHouse-User` / `X-ClickHouse-Key` lidos de
-  variáveis de ambiente nomeadas em `user_env` e `password_env` (padrão
-  `ORI_CH_USER` / `ORI_CH_PASSWORD`).
+  variáveis de ambiente nomeadas em `user_env` e `key_env` (padrão
+  `ORI_CH_USER` / `ORI_CH_PASSWORD`). O parâmetro recebe o **nome** da variável,
+  nunca o valor.
 - `fields` é gravado como String de JSON e desserializado na leitura.
 
 ## Segurança (vale para os dois)
