@@ -5,10 +5,10 @@
 Núcleo SIEM + SOAR open source em Python 3.11+, seguro por padrão: ingestão
 universal, normalização canônica, detecção por regras YAML, correlação
 temporal, scoring de risco auditável, casos com SLA, trilha de auditoria
-encadeada por hash, SOAR com aprovação humana, priorização de vulnerabilidades
-e backend de eventos externo.
+encadeada por hash, SOAR com aprovação humana e execução persistente,
+priorização de vulnerabilidades e backend de eventos externo.
 
-> Estado: **v1.0.3 — núcleo funcional**. Não é produto de produção.
+> Estado: **v1.0.7 — núcleo funcional**. Não é produto de produção.
 
 ## Por que existe
 
@@ -18,7 +18,7 @@ de operar. O ORI SIEM nasce com outra proposta:
 - **Operação primeiro:** fila priorizada, contexto em um clique, ações com aprovação.
 - **Vendor-agnostic:** logs de qualquer fonte, normalizados automaticamente.
 - **CTI e vulnerabilidades no caso:** IOC, KEV, EPSS, CVSS e criticidade juntos.
-- **SOAR seguro:** dry-run por padrão, aprovação humana, auditoria.
+- **SOAR seguro:** dry-run por padrão, aprovação humana, auditoria, retomada.
 - **Soberania:** auto-hospedável, código aberto, exportação sem pedir licença.
 - **Brasil no centro:** pt-BR, LGPD, ISO 27001 e realidade de PMEs/MSSPs.
 
@@ -58,6 +58,7 @@ orisiem/
   store.py         casos + auditoria SQLite; janelas por tenant
   tenancy.py       RBAC por chave de API
   soar.py          playbooks, ações, retries e render seguro
+  executions.py    ExecutionStore e PersistentRunner (retomada)
   actions.py       ações SOAR padrão com dry-run
   ratelimit.py     limitador de taxa em memória
   pipeline.py      fluxo completo
@@ -74,6 +75,7 @@ playbooks/         playbooks SOAR YAML
 - [Modelo de dados](docs/MODELO-DE-DADOS.md)
 - [Regras de detecção](docs/REGRAS.md)
 - [SOAR](docs/SOAR.md)
+- [Execuções persistentes](docs/EXECUCOES.md)
 - [Feeds e vulnerabilidades](docs/FEEDS.md)
 - [Backends de eventos](docs/BACKENDS.md)
 - [API](docs/API.md)

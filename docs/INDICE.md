@@ -1,6 +1,6 @@
 # ORI SIEM — Índice da documentação
 
-Versão 1.0.3 · núcleo `orisiem` · Python 3.11+
+Versão 1.0.7 · núcleo `orisiem` · Python 3.11+
 
 | Documento | O que responde |
 |---|---|
@@ -8,6 +8,7 @@ Versão 1.0.3 · núcleo `orisiem` · Python 3.11+
 | [Modelo de dados](MODELO-DE-DADOS.md) | `Event`, `Alert`, `Case`, campos canônicos, deduplicação e retenção |
 | [Regras de detecção](REGRAS.md) | Sintaxe YAML, operadores, condição, correlação e como escrever/testar regra |
 | [SOAR](SOAR.md) | Playbooks, ações permitidas, aprovação humana e render de template |
+| [Execuções persistentes](EXECUCOES.md) | Retomar `paused_approval` entre execuções com SQLite |
 | [Feeds e vulnerabilidades](FEEDS.md) | Parsers KEV/EPSS/NVD/OSV/MISP/STIX e priorização por exposição |
 | [Backends de eventos](BACKENDS.md) | Protocolo `EventBackend` e backend OpenSearch |
 | [API](API.md) | Endpoints, autenticação, RBAC, exemplos e códigos de erro |
@@ -38,6 +39,7 @@ Versão 1.0.3 · núcleo `orisiem` · Python 3.11+
 | `orisiem/store.py` | Casos + auditoria em SQLite; janelas por tenant | models |
 | `orisiem/tenancy.py` | RBAC e chaves de API | errors |
 | `orisiem/soar.py` | Playbooks, ações, retries e render seguro | models, errors |
+| `orisiem/executions.py` | `ExecutionStore` e `PersistentRunner` (retomada) | soar, store, models |
 | `orisiem/actions.py` | Ações SOAR padrão com dry-run | soar, net, errors |
 | `orisiem/ratelimit.py` | Limitador de taxa em memória | stdlib |
 | `orisiem/pipeline.py` | Fluxo completo | todos acima |

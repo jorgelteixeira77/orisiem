@@ -2,7 +2,22 @@
 
 Todas as mudanças relevantes do ORI SIEM são documentadas aqui.
 
-## [1.0.6] - 2026-12-26
+## [1.0.7] - 2026-12-27
+
+Execução persistente de playbooks.
+
+### Adicionado
+
+- `orisiem/executions.py`: `ExecutionStore` (SQLite: `id`, `tenant_id`,
+  `playbook_id`, `alert_id`, `status`, `current_step`, `context`, `trail`,
+  `approved`) e `PersistentRunner` (`start`, `approve`, `_advance`).
+  `approve` retoma a execução do passo aprovado e preserva a trilha.
+- `tests/test_executions.py`: 10 testes offline (execução sem aprovação,
+  pausa, retomada, passo/execução desconhecidos, isolamento por tenant,
+  persistência em arquivo, retries, `on_error=stop`, listagem).
+- `docs/EXECUCOES.md`.
+
+## [1.0.6] - 2026-12-27
 
 Qualidade vira portão de verdade.
 
