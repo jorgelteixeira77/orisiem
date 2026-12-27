@@ -75,21 +75,19 @@ jobs:
       - name: Instalar httpx2 (opcional)
         run: python -m pip install httpx2 || echo "httpx2 indisponivel"
 
-      # Usa a config do pyproject (select/ignore/per-file-ignores).
-      # Fase 1: nao bloqueante ate a primeira rodada limpa confirmada.
-      - name: Ruff (fase 1)
-        continue-on-error: true
+      # Portoes bloqueantes: config do pyproject (select/ignore/per-file-ignores).
+      # Ultima medicao limpa: ruff 0 achados, bandit 0 (severidade media+).
+      - name: Ruff (bloqueante)
         run: ruff check orisiem tests
 
-      - name: Bandit (fase 1)
-        continue-on-error: true
+      - name: Bandit (bloqueante)
         run: bandit -q -r orisiem -ll
 
-      - name: Cobertura (fase 1)
-        continue-on-error: true
+      # Piso de cobertura: ultima medicao 83%; piso com margem de 3 pontos.
+      - name: Cobertura (bloqueante, piso 80%)
         run: |
           coverage run --source=orisiem -m unittest discover -s tests
-          coverage report -m
+          coverage report -m --fail-under=80
 
   dashboard:
     name: Dashboard

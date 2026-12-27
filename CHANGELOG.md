@@ -2,6 +2,26 @@
 
 Todas as mudanças relevantes do ORI SIEM são documentadas aqui.
 
+## [1.0.6] - 2026-12-26
+
+Qualidade vira portão de verdade.
+
+### Alterado
+
+- `.github/workflows/ci.yml`: removido `continue-on-error` dos três passos do job
+  de qualidade. Com a última medição limpa (ruff 0 achados, bandit 0 em severidade
+  média+, cobertura 83%), os três passam a **bloquear** o merge.
+- `coverage report --fail-under=80` e `[tool.coverage.report] fail_under = 80`
+  (piso com margem de 3 pontos sobre a medição atual).
+
+### Medição que justificou os portões (run 52021733471)
+
+- `ruff check orisiem tests`: **All checks passed!**
+- `bandit -q -r orisiem -ll`: sem achados
+- `unittest discover`: **111 testes, OK**
+- cobertura: **83%** total (era 75% na 1.0.5); `pipeline.py` 100%, `cli.py` 96%,
+  `vulns.py` 97%, `normalize.py` 93%
+
 ## [1.0.5] - 2026-12-26
 
 Qualidade estática e cobertura.
