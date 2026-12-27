@@ -19,10 +19,16 @@ O formato devolvido por `events` é o mesmo do `Store`:
 {"id": str, "timestamp": str (ISO), "source": str, "fields": dict}
 ```
 
-## OpenSearch
+## Backends disponíveis
 
-`OpenSearchBackend` fala REST com o OpenSearch usando só a biblioteca padrão
-(`urllib`) — nenhuma dependência extra.
+| Backend | Transporte | Quando usar |
+|---|---|---|
+| `OpenSearchBackend` | REST JSON | busca full-text, agregação, investigação |
+| `ClickHouseBackend` | HTTP/JSON | alto volume, correlação histórica, agregação por coluna |
+
+Ambos usam só a biblioteca padrão (`urllib`).
+
+## OpenSearch
 
 ```python
 from orisiem.backends import BackedStore, OpenSearchBackend
@@ -43,7 +49,34 @@ store = BackedStore(path="ori.sqlite", backend=backend)
 
 O índice do tenant é sanitizado (só minúsculas, dígitos, `-` e `_`).
 
-## Segurança
+## ClickHouse
+
+```python
+from orisiem.backends import BackedStore, ClickHouseBackend
+
+backend = ClickHouseBackend(
+    "https://ch.exemplo.invalid",
+    table="ori_events",             # identificador validado
+    allow_private=False,
+    resolve_dns=True,
+    # credenciais lidas de ORI_CH_USER / ORI_CH_PASSWORD
+)
+store = BackedStore(path="ori.sqlite", backend=backend)
+```
+
+| Operação | Requisição |
+|---|---|
+| `add_event` | `POST {url}/?query=INSERT INTO {tabela} FORMAT JSONEachRow` com a linha JSON |
+| `events` | `POST {url}/?query=SELECT ... WHERE tenant_id = {tenant:String} ORDER BY ts DESC LIMIT n FORMAT JSONEachRow&param_tenant=...` |
+
+- O **tenant vai como parâmetro** (`param_tenant`), não interpolado no SQL.
+- O **nome da tabela** é validado como identificador (`^[A-Za-z_][A-Za-z0-9_]*$`).
+- Credenciais opcionais: `X-ClickHouse-User` / `X-ClickHouse-Key` lidos de
+  variáveis de ambiente nomeadas em `user_env` e `password_env` (padrão
+  `ORI_CH_USER` / `ORI_CH_PASSWORD`).
+- `fields` é gravado como String de JSON e desserializado na leitura.
+
+## Segurança (vale para os dois)
 
 - Por padrão a URL precisa ser **HTTPS pública**: mesma validação anti-SSRF
   do restante do núcleo (`check_public_https`).
@@ -58,13 +91,8 @@ O índice do tenant é sanitizado (só minúsculas, dígitos, `-` e `_`).
 ## Testes
 
 ```bash
-python -m unittest tests.test_backends -v
+python -m unittest tests.test_backends tests.test_clickhouse -v
 ```
 
 Os testes injetam um transporte falso e usam `resolve_dns=False`:
 nenhuma conexão de rede é aberta.
-
-## Próximos backends
-
-- ClickHouse (coluna, alto volume) — mesma interface `EventBackend`.
-- S3/Parquet para camada fria.
