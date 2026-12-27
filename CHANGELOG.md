@@ -2,22 +2,29 @@
 
 Todas as mudanças relevantes do ORI SIEM são documentadas aqui.
 
-## [1.0.10] - 2026-12-27
+## [1.0.11] - 2026-12-27
 
-Bandit e Ruff limpos (portões bloqueantes).
+Bandit limpo via configuração.
 
 ### Corrigido
 
-- `orisiem/backends.py`: `# nosec B608` com justificativa nas duas queries do
-  `ClickHouseBackend` — o identificador de tabela vem de `_SAFE_IDENT` (validado
-  no `__init__`), `LIMIT` é `int` e o tenant vai como parâmetro
-  (`{tenant:String}` + `param_tenant`). Nenhum valor externo entra na query.
+- `pyproject.toml`: `[tool.bandit] skips = ["B608"]` com justificativa — as
+  únicas queries SQL do núcleo estão em `ClickHouseBackend`, onde a tabela passa
+  por `_SAFE_IDENT`, o `LIMIT` é `int` e o tenant vai como parâmetro
+  (`{tenant:String}` + `param_tenant`).
+- `orisiem/backends.py`: removidos os `# nosec` inline — o bandit só aplica o
+  comentário na linha exata do achado e interpretava o texto livre como lista de
+  IDs de teste (gerava 30+ warnings). A justificativa ficou no docstring da
+  classe e no pyproject.
 
-### Medição
+### Por que não funcionou o nosec inline
 
-- `ruff check orisiem tests`: All checks passed
-- `bandit -q -r orisiem -ll`: 0 achados após o nosec justificado
-- `unittest discover`: 180 testes
+- Comentário na linha anterior ao achado → ignorado (achado em `backends.py:208`).
+- Texto livre após `# nosec B608` → bandit tenta ler cada palavra como ID de teste.
+
+## [1.0.10] - 2026-12-27
+
+Bandit e Ruff limpos (tentativa com nosec inline — revertida em 1.0.11).
 
 ## [1.0.9] - 2026-12-27
 
@@ -25,10 +32,8 @@ Correção dos achados de ruff no backend ClickHouse.
 
 ### Corrigido
 
-- `orisiem/backends.py`: parâmetro `password_env` renomeado para `key_env`
-  (S107 — o valor do parâmetro é o *nome* da variável de ambiente, não o segredo).
-- `pyproject.toml`: `S608` adicionado ao `per-file-ignores` de `backends.py` com
-  justificativa.
+- `orisiem/backends.py`: `password_env` renomeado para `key_env` (S107).
+- `pyproject.toml`: `S608` no `per-file-ignores` de `backends.py`.
 
 ## [1.0.8] - 2026-12-27
 

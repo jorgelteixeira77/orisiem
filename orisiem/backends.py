@@ -149,6 +149,10 @@ class ClickHouseBackend:
     interpolado no SQL) e o nome da tabela e validado como identificador.
     Credenciais opcionais sao lidas de variaveis de ambiente nomeadas em
     ``user_env`` e ``key_env`` — nunca em codigo.
+
+    A regra B608 do bandit e suprimida em ``[tool.bandit] skips`` no
+    pyproject.toml: o identificador vem de ``_SAFE_IDENT``, o LIMIT e int e
+    o tenant vai por parametro — nenhum valor externo entra na query.
     """
 
     def __init__(self, url: str, table: str = "ori_events",
@@ -196,14 +200,12 @@ class ClickHouseBackend:
             "fields": json.dumps(dict(event.fields), default=str),
         }
         body = (json.dumps(row, default=str) + "\n").encode("utf-8")
-        # nosec B608 - o identificador vem de _SAFE_IDENT (validado no __init__); nao ha valor externo na query.
         query = f"INSERT INTO {self.table} FORMAT JSONEachRow"
         self._call(f"{self.url}/?query={quote(query)}", body)
 
     def events(self, tenant_id: str, limit: int = 100) -> list[dict[str, Any]]:
         """Consulta os eventos recentes do tenant e devolve no formato do Store."""
         size = max(1, int(limit))
-        # nosec B608 - tabela validada por _SAFE_IDENT, LIMIT e int e o tenant vai como parametro ({tenant:String}).
         query = (
             f"SELECT id, ts, source, fields FROM {self.table} "
             f"WHERE tenant_id = {{tenant:String}} "
