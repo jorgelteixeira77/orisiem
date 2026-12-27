@@ -75,13 +75,14 @@ jobs:
       - name: Instalar httpx2 (opcional)
         run: python -m pip install httpx2 || echo "httpx2 indisponivel"
 
-      # Portoes bloqueantes: config do pyproject (select/ignore/per-file-ignores)
-      # e B608 justificado no codigo com "# nosec" (tabela validada por regex).
+      # Ruff le o pyproject.toml automaticamente.
       - name: Ruff (bloqueante)
         run: ruff check orisiem tests
 
+      # Bandit NAO le pyproject.toml sozinho: -c ponteiro explicito para o
+      # [tool.bandit] (exclude_dirs + skips B608 justificado no proprio arquivo).
       - name: Bandit (bloqueante)
-        run: bandit -q -r orisiem -ll
+        run: bandit -c pyproject.toml -q -r orisiem -ll
 
       # Piso de cobertura: ultima medicao 83%; piso com margem de 3 pontos.
       - name: Cobertura (bloqueante, piso 80%)
