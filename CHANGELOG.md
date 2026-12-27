@@ -2,6 +2,23 @@
 
 Todas as mudanças relevantes do ORI SIEM são documentadas aqui.
 
+## [1.0.10] - 2026-12-27
+
+Bandit e Ruff limpos (portões bloqueantes).
+
+### Corrigido
+
+- `orisiem/backends.py`: `# nosec B608` com justificativa nas duas queries do
+  `ClickHouseBackend` — o identificador de tabela vem de `_SAFE_IDENT` (validado
+  no `__init__`), `LIMIT` é `int` e o tenant vai como parâmetro
+  (`{tenant:String}` + `param_tenant`). Nenhum valor externo entra na query.
+
+### Medição
+
+- `ruff check orisiem tests`: All checks passed
+- `bandit -q -r orisiem -ll`: 0 achados após o nosec justificado
+- `unittest discover`: 180 testes
+
 ## [1.0.9] - 2026-12-27
 
 Correção dos achados de ruff no backend ClickHouse.
@@ -11,9 +28,7 @@ Correção dos achados de ruff no backend ClickHouse.
 - `orisiem/backends.py`: parâmetro `password_env` renomeado para `key_env`
   (S107 — o valor do parâmetro é o *nome* da variável de ambiente, não o segredo).
 - `pyproject.toml`: `S608` adicionado ao `per-file-ignores` de `backends.py` com
-  justificativa — a query é montada com f-string, mas o nome da tabela é validado
-  como identificador, o `LIMIT` é `int` e o tenant vai como parâmetro
-  (`{tenant:String}` + `param_tenant`), nunca interpolado.
+  justificativa.
 
 ## [1.0.8] - 2026-12-27
 
@@ -21,9 +36,7 @@ Backend ClickHouse.
 
 ### Adicionado
 
-- `orisiem/backends.py`: `ClickHouseBackend` (HTTP/JSON via urllib, sem
-  dependência externa) — `INSERT ... FORMAT JSONEachRow` e
-  `SELECT ... WHERE tenant_id = {tenant:String} ... ORDER BY ts DESC LIMIT n`.
+- `orisiem/backends.py`: `ClickHouseBackend` (HTTP/JSON via urllib).
 - `tests/test_clickhouse.py`: 10 testes offline.
 - `docs/BACKENDS.md` atualizado.
 

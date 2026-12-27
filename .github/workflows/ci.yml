@@ -75,8 +75,8 @@ jobs:
       - name: Instalar httpx2 (opcional)
         run: python -m pip install httpx2 || echo "httpx2 indisponivel"
 
-      # Portoes bloqueantes: config do pyproject (select/ignore/per-file-ignores).
-      # Ultima medicao limpa: ruff 0 achados, bandit 0 (severidade media+).
+      # Portoes bloqueantes: config do pyproject (select/ignore/per-file-ignores)
+      # e B608 justificado no codigo com "# nosec" (tabela validada por regex).
       - name: Ruff (bloqueante)
         run: ruff check orisiem tests
 
