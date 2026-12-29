@@ -4,11 +4,19 @@ Todas as mudanças relevantes do ORI SIEM serão documentadas aqui.
 
 O formato segue, de forma simplificada, [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento semântico quando houver releases.
 
+## [Não lançado]
+
+## [0.11.0] - 2026-12-29
+
+### Adicionado
+- **Internacionalização PT/EN**: seletor de idioma no console, no login, no PWA e na página de apresentação; a troca muda a interface e a ajuda/documentação exibida no produto; escolha persistida, padrão PT, fallback para PT nas strings sem tradução. Cobertura medida em `docs/i18n-cobertura.md`.
+- **Testes de produção executados** (`testes-producao/RELATORIO-EXECUCAO.md`): carga sustentada acima de 11.800 EPS agregados no laboratório (meta 2.000), suíte com 1.445 testes aprovados e 19 falhas ambientais documentadas.
+- **Defeitos registrados (correção na próxima rodada)**: normalizador CEF rejeita 100% dos eventos (campo `ts` ausente no CEF) e o pacote de 54 regras de detecção ainda não importado ao motor (detecção medida: 6/23 cenários com as 20 regras atuais).
+
 ## [0.10.0] - 2026-12-29
 
-- Módulo NTA em gerencia-tenants/.
-- Mapa Vivo em mapa-vivo/.
-- Blindagem de dados na console.
+### Adicionado
+- Módulo NTA (Gerência de Tenants e Acessos), Mapa Vivo e blindagem de dados (excluir/exportar só dos donos).
 
 ## [0.9.0] - 2026-12-28
 
